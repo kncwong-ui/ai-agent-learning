@@ -1,0 +1,15 @@
+# Virtual environment (rebuild it with pip, never upload it)
+.venv/
+
+# Python's temporary compiled files
+__pycache__/
+
+# Secrets: never upload these
+.env
+*.key
+
+# Personal data
+study_plan.md
+
+# Mac system files
+.DS_Store

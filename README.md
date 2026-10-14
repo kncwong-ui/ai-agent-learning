@@ -1,0 +1,41 @@
+# AI Agent Learning Project
+
+My hands-on path from industrial maintenance electrician to building AI agents in Python,
+using the Anthropic API.
+
+## What's inside
+
+| File | What it does |
+|---|---|
+| `hello_llm.py` | First API call to an LLM |
+| `chat.py` | Chat program with conversation memory |
+| `coach.py` | Study coach agent that uses tools to save and load my study plan |
+
+## Setup
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+export ANTHROPIC_API_KEY="your-key-here"
+python coach.py
+```
+
+The API key is read from an environment variable and is never stored in this project.
+
+## What I've learned
+
+- How LLMs work: next-token prediction, context windows, no built-in memory
+- Calling an LLM from Python and handling its response
+- Writing system prompts to control behavior
+- Tool use and the agent loop: the LLM requests actions, my code runs them
+
+## Next
+
+A maintenance agent that looks up motor fault codes from a CSV file.
+
+## Background
+
+- 10+ years of experience PLC programs of Rockwell Allen Bradley products including ControlLogix/CompactLogix
+- Hand on Motor Control, Drives and Robotic Program Operation in automation environment
+- Maintenance, PM on automation control system in manufacture assembly line
