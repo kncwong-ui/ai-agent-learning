@@ -10,6 +10,9 @@ using the Anthropic API.
 | `hello_llm.py` | First API call to an LLM |
 | `chat.py` | Chat program with conversation memory |
 | `coach.py` | Study coach agent that uses tools to save and load my study plan |
+| `motor_faults.csv` | Verified VFD fault table: causes and checks |
+| `faults.py` | Fault lookup function, tested on its own |
+| `fault_agent.py` | Maintenance agent that looks up faults with a tool and labels unverified advice |
 
 ## Setup
 

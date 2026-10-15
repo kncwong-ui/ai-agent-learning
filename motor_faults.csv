@@ -1,0 +1,9 @@
+code,name,likely_causes,checks
+F002,Auxiliary Input,External interlock opened; Wiring fault on aux input,Check the interlock circuit; Check aux input wiring and its parameter setting
+F003,Power Loss,Input phase lost; Supply voltage dip,Measure all three input phases; Check fuses and disconnect
+F004,UnderVoltage,DC bus below limit; Low line voltage,Measure input line voltage; Check for supply sags during motor start
+F005,OverVoltage,DC bus above limit; Decel time too short; Overhauling load,Increase decel time; Check bus regulator setting; Consider dynamic braking
+F007,Motor Overload,Current above motor rating for too long; Mechanical binding,Check motor nameplate parameters; Inspect load and bearings; Measure motor current
+F008,Heatsink OvrTmp,Heatsink too hot; Blocked airflow; Fan failure,Clean heatsink and filters; Check the cooling fan; Check enclosure temperature
+F012,HW OverCurrent,Output short circuit; Accel time too short; Motor winding fault,LOTO and disconnect drive then megger motor and cable; Check accel time; Inspect output wiring
+F013,Ground Fault,Current path to ground on the output side,LOTO and disconnect drive then megger motor and cable to ground; Inspect cable insulation and junction boxes
