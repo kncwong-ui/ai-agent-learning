@@ -32,8 +32,8 @@ def lookup_fault(code):
 
     return (f"{row['code']} - {row['name']}\n"
             f"Likely causes: {row['likely_causes']}\n"
-            f"Checks: {row['checks']}")
-
+            f"Checks: {row['checks']}\n"
+            f"Trip hints: {row.get('trip_hints', 'none')}")    
 
 # Test section: runs only when you run this file directly
 if __name__ == "__main__":

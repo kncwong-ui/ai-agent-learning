@@ -13,6 +13,7 @@ using the Anthropic API.
 | `motor_faults.csv` | Verified VFD fault table: causes and checks |
 | `faults.py` | Fault lookup function, tested on its own |
 | `fault_agent.py` | Maintenance agent that looks up faults with a tool and labels unverified advice |
+| `test_faults.py` | Automatic tests: code formats, unknown faults, CSV integrity, safety steps |
 
 ## Setup
 
@@ -32,6 +33,9 @@ The API key is read from an environment variable and is never stored in this pro
 - Calling an LLM from Python and handling its response
 - Writing system prompts to control behavior
 - Tool use and the agent loop: the LLM requests actions, my code runs them
+- Grounding an agent in verified data so it doesn't invent answers
+- Labeling unverified AI reasoning separately from verified data
+- Automatic testing with pytest, including safety checks on the data
 
 ## Next
 

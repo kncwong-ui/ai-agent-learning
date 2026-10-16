@@ -13,3 +13,6 @@ study_plan.md
 
 # Mac system files
 .DS_Store
+
+# Folder of temporary files
+.pytest_cache/

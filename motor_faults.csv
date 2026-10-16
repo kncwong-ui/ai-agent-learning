@@ -1,9 +1,9 @@
-code,name,likely_causes,checks
-F002,Auxiliary Input,External interlock opened; Wiring fault on aux input,Check the interlock circuit; Check aux input wiring and its parameter setting
-F003,Power Loss,Input phase lost; Supply voltage dip,Measure all three input phases; Check fuses and disconnect
-F004,UnderVoltage,DC bus below limit; Low line voltage,Measure input line voltage; Check for supply sags during motor start
-F005,OverVoltage,DC bus above limit; Decel time too short; Overhauling load,Increase decel time; Check bus regulator setting; Consider dynamic braking
-F007,Motor Overload,Current above motor rating for too long; Mechanical binding,Check motor nameplate parameters; Inspect load and bearings; Measure motor current
-F008,Heatsink OvrTmp,Heatsink too hot; Blocked airflow; Fan failure,Clean heatsink and filters; Check the cooling fan; Check enclosure temperature
-F012,HW OverCurrent,Output short circuit; Accel time too short; Motor winding fault,LOTO and disconnect drive then megger motor and cable; Check accel time; Inspect output wiring
-F013,Ground Fault,Current path to ground on the output side,LOTO and disconnect drive then megger motor and cable to ground; Inspect cable insulation and junction boxes
+code,name,likely_causes,checks,trip_hints
+F002,Auxiliary Input,External interlock opened; Wiring fault on aux input,Check the interlock circuit; Check aux input wiring and its parameter setting,Any time: an external interlock or e-stop opened; Right after field wiring work: check the aux input terminal
+F003,Power Loss,Input phase lost; Supply voltage dip,Measure all three input phases; Check fuses and disconnect,Any time: often a blown input fuse or lost phase; During storms or plant power events: supply side problem
+F004,UnderVoltage,DC bus below limit; Low line voltage,Measure input line voltage; Check for supply sags during motor start,During motor start: supply voltage sags under inrush; At steady speed: low or unbalanced line voltage
+F005,OverVoltage,DC bus above limit; Decel time too short; Overhauling load,Increase decel time; Check bus regulator setting; Consider dynamic braking,During decel: decel time too short for the load inertia; On a decline conveyor or lowering load: overhauling load pushing energy back into the bus
+F007,Motor Overload,Current above motor rating for too long; Mechanical binding,Check motor nameplate parameters; Inspect load and bearings; Measure motor current,After running a while at high load: overload or mechanical binding; Right after a parameter change: check motor nameplate settings
+F008,Heatsink OvrTmp,Heatsink too hot; Blocked airflow; Fan failure,Clean heatsink and filters; Check the cooling fan; Check enclosure temperature,After running a while or on hot days: blocked airflow or high enclosure temperature; Soon after startup: suspect the cooling fan
+F012,HW OverCurrent,Output short circuit; Accel time too short; Motor winding fault,LOTO and disconnect drive then megger motor and cable; Check accel time; Inspect output wiring,Immediately at start: short or ground on the output; During accel: accel time too short; At steady speed: motor winding fault or mechanical jam
+F013,Ground Fault,Current path to ground on the output side, LOTO and disconnect drive then megger motor and cable to ground; Inspect cable insulation and junction boxes,After a washdown or wet weather: moisture in the motor or junction box; Any time: damaged cable insulation

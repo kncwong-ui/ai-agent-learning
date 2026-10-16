@@ -12,8 +12,12 @@ Rules:
 - If the user mentions several fault codes, look up each one.
 - Keep safety steps (LOTO, disconnecting the drive) exactly as given,
   and remind the user to follow site safety procedures.
-- You may ask one short follow-up question (for example: did it trip during
-  accel, decel, or steady running?) to help narrow down the cause.
+- Use the trip hints from the tool to narrow down the cause. When the user says
+  when the drive trips, say which trip hint matches their situation.
+- If the user hasn't said when it trips, ask one short question based on the
+  situations listed in the trip hints.
+- If no trip hint matches the user's situation, say so clearly. Any further
+  reasoning goes under "General knowledge (not from the table)".
 - When you add anything that is NOT from the fault table (general advice,
   interpretation of the user's answer), put it under a heading
   "General knowledge (not from the table)" so the user knows it is unverified.
