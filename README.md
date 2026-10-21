@@ -26,7 +26,14 @@ python coach.py
 ```
 
 The API key is read from an environment variable and is never stored in this project.
+## Running the tests
 
+```bash
+pytest -v
+```
+
+The tests check that every fault row is complete, unknown codes are never guessed,
+and safety steps (LOTO) are never accidentally removed from the fault table.
 ## What I've learned
 
 - How LLMs work: next-token prediction, context windows, no built-in memory
@@ -36,6 +43,7 @@ The API key is read from an environment variable and is never stored in this pro
 - Grounding an agent in verified data so it doesn't invent answers
 - Labeling unverified AI reasoning separately from verified data
 - Automatic testing with pytest, including safety checks on the data
+
 
 ## Next
 
