@@ -1,4 +1,9 @@
 import csv
+import os
+
+FAULT_FILE = "motor_faults.csv"
+PENDING_FILE = "pending_faults.csv"
+FIELDS = ["code", "name", "likely_causes", "checks", "trip_hints"]
 
 FAULT_FILE = "motor_faults.csv"
 
@@ -34,6 +39,25 @@ def lookup_fault(code):
             f"Likely causes: {row['likely_causes']}\n"
             f"Checks: {row['checks']}\n"
             f"Trip hints: {row.get('trip_hints', 'none')}")    
+
+def suggest_fault(code, name, likely_causes, checks, trip_hints):
+    """Add a proposed fault to the review queue. Never touches the verified table."""
+    key = normalize_code(code)
+    if key in load_faults():
+        return f"{key} is already in the verified table. Not added to the review queue."
+
+    values = [key, name, likely_causes, checks, trip_hints]
+    values = [v.replace(",", ";").strip() for v in values]  # keep the no-commas rule
+    if not all(values):
+        return "Suggestion rejected: every field must be filled in."
+
+    new_file = not os.path.exists(PENDING_FILE)
+    with open(PENDING_FILE, "a", newline="") as f:
+        writer = csv.writer(f)
+        if new_file:
+            writer.writerow(FIELDS)
+        writer.writerow(values)
+    return f"{key} added to the review queue. It is NOT verified until Kevin approves it."
 
 # Test section: runs only when you run this file directly
 if __name__ == "__main__":

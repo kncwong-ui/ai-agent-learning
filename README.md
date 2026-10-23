@@ -14,6 +14,7 @@ using the Anthropic API.
 | `faults.py` | Fault lookup function, tested on its own |
 | `fault_agent.py` | Maintenance agent that looks up faults with a tool and labels unverified advice |
 | `test_faults.py` | Automatic tests: code formats, unknown faults, CSV integrity, safety steps |
+| `review.py` | Review queue: approve or reject the agent's suggested faults |
 
 ## Setup
 
@@ -43,7 +44,7 @@ and safety steps (LOTO) are never accidentally removed from the fault table.
 - Grounding an agent in verified data so it doesn't invent answers
 - Labeling unverified AI reasoning separately from verified data
 - Automatic testing with pytest, including safety checks on the data
-
+- Letting an agent write safely: it suggests into a review queue, and a human approves before anything becomes verified
 
 ## Next
 

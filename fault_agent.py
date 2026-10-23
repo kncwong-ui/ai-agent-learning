@@ -1,5 +1,5 @@
 import anthropic
-from faults import lookup_fault   # reuse your tested function (the "AOI")
+from faults import lookup_fault, suggest_fault  # reuse your tested function (the "AOI")
 
 client = anthropic.Anthropic()
 
@@ -20,7 +20,15 @@ Rules:
   reasoning goes under "General knowledge (not from the table)".
 - When you add anything that is NOT from the fault table (general advice,
   interpretation of the user's answer), put it under a heading
+- Only call suggest_fault when the user explicitly asks you to add or suggest
+  a fault entry. Never suggest one on your own.
+- Before suggesting, call lookup_fault to confirm the code isn't already verified.
+- Fill every field in the table's style: semicolons between items, and
+  "LOTO and disconnect drive" before any megger step.
+- After suggesting, tell the user it is PENDING and unverified until they
+  review it. Never treat a pending entry as verified.
   "General knowledge (not from the table)" so the user knows it is unverified.
+
 
 Format: short and practical. Fault name, likely causes, checks in order,
 then one question or next step."""
@@ -38,16 +46,34 @@ tools = [
             },
             "required": ["code"],
         },
+    },
+
+    {
+        "name": "suggest_fault",
+        "description": ("Add a PROPOSED fault entry to the review queue for the user to approve. "
+                        "Does not change the verified table. Use only when the user asks."),
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "code": {"type": "string", "description": "Fault code, e.g. 'F064'"},
+                "name": {"type": "string", "description": "Short fault name"},
+                "likely_causes": {"type": "string", "description": "Causes separated by semicolons"},
+                "checks": {"type": "string", "description": "Checks in order, separated by semicolons"},
+                "trip_hints": {"type": "string", "description": "'Situation: meaning' hints separated by semicolons"},
+            },
+            "required": ["code", "name", "likely_causes", "checks", "trip_hints"],
+        },
     }
-]
+
+        ]
 
 
 def run_tool(name, inputs):
     if name == "lookup_fault":
         return lookup_fault(inputs["code"])
+    if name == "suggest_fault":
+        return suggest_fault(**inputs)
     return f"Unknown tool: {name}"
-
-
 # ---- The agent loop (same as coach.py) ----
 history = []
 print("Fault assistant ready. Type 'quit' to stop.")
@@ -78,7 +104,7 @@ while True:
         results = []
         for block in response.content:
             if block.type == "tool_use":
-                print(f"  [lookup_fault: {block.input}]")
+                print(f"  [{block.name}: {block.input}]")
                 output = run_tool(block.name, block.input)
                 results.append({
                     "type": "tool_result",

@@ -11,6 +11,9 @@ __pycache__/
 # Personal data
 study_plan.md
 
+# Unverified suggestions: only approved data goes public
+pending_faults.csv
+
 # Mac system files
 .DS_Store
 
