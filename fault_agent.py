@@ -1,5 +1,6 @@
 import anthropic
 from faults import lookup_fault, suggest_fault  # reuse your tested function (the "AOI")
+from manual import search_manual_text
 
 client = anthropic.Anthropic()
 
@@ -28,6 +29,14 @@ Rules:
 - After suggesting, tell the user it is PENDING and unverified until they
   review it. Never treat a pending entry as verified.
   "General knowledge (not from the table)" so the user knows it is unverified.
+  - The fault table uses generic PowerFlex 525-style codes. The manual covers the
+  PowerFlex 755T/755TS, whose fault numbering is different. Never mix the two.
+- For 755T/755TS questions about parameters, settings or troubleshooting,
+  call search_manual.
+- Answer only from the page text the tool returns, and cite the page,
+  e.g. "(750-PM101, page 64)".
+- If the tool finds nothing, or the pages don't actually answer the question,
+  say the manual doesn't seem to cover it. Do not stretch a weak match.
 
 
 Format: short and practical. Fault name, likely causes, checks in order,
@@ -63,17 +72,31 @@ tools = [
             },
             "required": ["code", "name", "likely_causes", "checks", "trip_hints"],
         },
+    },
+
+    {
+        "name": "search_manual",
+        "description": ("Search the PowerFlex 755T/755TS programming manual (750-PM101) for "
+                        "parameters, settings and troubleshooting. Returns page text with page "
+                        "numbers, or a not-found message."),
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "question": {"type": "string", "description": "What to look for, in a few keywords"}
+            },
+            "required": ["question"],
+        },
     }
-
         ]
-
 
 def run_tool(name, inputs):
     if name == "lookup_fault":
         return lookup_fault(inputs["code"])
     if name == "suggest_fault":
         return suggest_fault(**inputs)
-    return f"Unknown tool: {name}"
+    if name == "search_manual":
+        return search_manual_text(inputs["question"])
+    return f"Unknown tool: {name}"   
 # ---- The agent loop (same as coach.py) ----
 history = []
 print("Fault assistant ready. Type 'quit' to stop.")
@@ -106,6 +129,9 @@ while True:
             if block.type == "tool_use":
                 print(f"  [{block.name}: {block.input}]")
                 output = run_tool(block.name, block.input)
+                for line in output.splitlines():
+                    if line.startswith("--- Page") or line.startswith("No pages"):
+                        print(f"    {line[:80]}")
                 results.append({
                     "type": "tool_result",
                     "tool_use_id": block.id,

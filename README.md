@@ -15,6 +15,8 @@ using the Anthropic API.
 | `fault_agent.py` | Maintenance agent that looks up faults with a tool and labels unverified advice |
 | `test_faults.py` | Automatic tests: code formats, unknown faults, CSV integrity, safety steps |
 | `review.py` | Review queue: approve or reject the agent's suggested faults |
+| `manual.py` | Reads, cleans and searches the PowerFlex 755T/755TS programming manual (RAG) |
+| `test_manual.py` | Golden-set tests: verified questions must find the right manual pages |
 
 ## Setup
 
@@ -35,6 +37,14 @@ pytest -v
 
 The tests check that every fault row is complete, unknown codes are never guessed,
 and safety steps (LOTO) are never accidentally removed from the fault table.
+
+## The drive manual
+
+The manual search uses Rockwell's *PowerFlex Drives with TotalFORCE Control
+Programming Manual* (publication 750-PM101). It is copyrighted, so it is not
+included here. Download it free from the Rockwell Automation Literature Library
+into this folder to use `search_manual`. Without it, the manual tests are skipped.
+
 ## What I've learned
 
 - How LLMs work: next-token prediction, context windows, no built-in memory
@@ -45,7 +55,8 @@ and safety steps (LOTO) are never accidentally removed from the fault table.
 - Labeling unverified AI reasoning separately from verified data
 - Automatic testing with pytest, including safety checks on the data
 - Letting an agent write safely: it suggests into a review queue, and a human approves before anything becomes verified
-
+- RAG: searching a real manual, citing page numbers, and refusing to answer from weak matches
+- Measuring retrieval with a golden set of hand-verified questions
 ## Next
 
 A maintenance agent that looks up motor fault codes from a CSV file.
