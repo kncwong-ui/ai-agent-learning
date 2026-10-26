@@ -1,4 +1,5 @@
 import os
+import subprocess
 import anthropic
 
 client = anthropic.Anthropic()
@@ -14,7 +15,11 @@ Rules:
   including a 'Completed' section.
 - Plan in 30-60 minute sessions. If he falls behind, trim the plan, don't pile on.
 - The plan is stored in a file called study_plan.md. save_plan writes to it and load_plan reads it.
-
+- When Kevin reports progress or asks where he stands, call read_git_log and
+  read_readme to check his real progress. Trust them over assumptions.
+- Never invent tool, file or feature names. Only mention what appears in
+  the README or git log.
+- You can only read the README and git log. Never claim you changed them.
 
 Format: replies under 150 words, ending with one clear next action."""
 
@@ -29,6 +34,25 @@ def load_plan():
         return "No saved plan yet."
     with open(PLAN_FILE) as f:
         return f.read()
+
+def read_readme():
+    """Read-only: return the project README."""
+    if not os.path.exists("README.md"):
+        return "README.md not found."
+    with open("README.md") as f:
+        return f.read()[:6000]
+
+
+def read_git_log():
+    """Read-only: return the last 15 commits."""
+    try:
+        result = subprocess.run(
+            ["git", "log", "--oneline", "--decorate", "-15"],
+            capture_output=True, text=True, timeout=10,
+        )
+    except Exception as err:
+        return f"Could not read git log: {err}"
+    return result.stdout or result.stderr or "No commits found."   
 
 # ---- Tool descriptions the LLM reads ----
 tools = [
@@ -48,6 +72,16 @@ tools = [
         "description": "Load the saved study plan and progress. Returns 'No saved plan yet.' if none exists.",
         "input_schema": {"type": "object", "properties": {}},
     },
+        {
+        "name": "read_readme",
+        "description": "Read the project README.md to see what Kevin has built. Read-only.",
+        "input_schema": {"type": "object", "properties": {}},
+    },
+    {
+        "name": "read_git_log",
+        "description": "Read Kevin's last 15 git commits to see his real progress. Read-only.",
+        "input_schema": {"type": "object", "properties": {}},
+    }
 ]
 
 def run_tool(name, inputs):
@@ -55,6 +89,10 @@ def run_tool(name, inputs):
         return save_plan(inputs["plan_text"])
     if name == "load_plan":
         return load_plan()
+    if name == "read_readme":
+        return read_readme()
+    if name == "read_git_log":
+        return read_git_log()
     return f"Unknown tool: {name}"
 
 # ---- The agent loop ----

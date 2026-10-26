@@ -59,7 +59,7 @@ into this folder to use `search_manual`. Without it, the manual tests are skippe
 - Measuring retrieval with a golden set of hand-verified questions
 ## Next
 
-A maintenance agent that looks up motor fault codes from a CSV file.
+Study coach upgrade: read-only progress tools, then a draft-only README writer.
 
 ## Background
 
