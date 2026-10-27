@@ -8,7 +8,7 @@ using the Anthropic API.
 | File | What it does |
 |---|---|
 | `hello_llm.py` | First API call to an LLM |
-| `chat.py` | Chat progra
+| `chat.py` | Chat program with conversation memory |
 | `coach.py` | Study coach agent: plans my sessions, and checks real progress by reading the git log and README and running the tests (read-only tools) |
 | `motor_faults.csv` | Verified VFD fault table: causes and checks |
 | `faults.py` | Fault lookup function, tested on its own |
