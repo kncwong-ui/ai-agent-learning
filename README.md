@@ -8,8 +8,8 @@ using the Anthropic API.
 | File | What it does |
 |---|---|
 | `hello_llm.py` | First API call to an LLM |
-| `chat.py` | Chat program with conversation memory |
-| `coach.py` | Study coach agent that uses tools to save and load my study plan |
+| `chat.py` | Chat progra
+| `coach.py` | Study coach agent: plans my sessions, and checks real progress by reading the git log and README and running the tests (read-only tools) |
 | `motor_faults.csv` | Verified VFD fault table: causes and checks |
 | `faults.py` | Fault lookup function, tested on its own |
 | `fault_agent.py` | Maintenance agent that looks up faults with a tool and labels unverified advice |
@@ -28,8 +28,6 @@ export ANTHROPIC_API_KEY="your-key-here"
 python coach.py
 ```
 The API key is read from an environment variable and is never stored in this project.
-Study coach: plans my sessions, and checks real progress by reading the git log and README and running the tests (read-only tools) 
-
 ## Running the tests
 
 ```bash
