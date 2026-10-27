@@ -27,8 +27,8 @@ pip install -r requirements.txt
 export ANTHROPIC_API_KEY="your-key-here"
 python coach.py
 ```
-
 The API key is read from an environment variable and is never stored in this project.
+Study coach: plans my sessions, and checks real progress by reading the git log and README and running the tests.
 ## Running the tests
 
 ```bash

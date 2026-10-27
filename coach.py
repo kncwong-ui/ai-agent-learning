@@ -1,6 +1,7 @@
 import os
 import subprocess
 import anthropic
+import sys
 
 client = anthropic.Anthropic()
 PLAN_FILE = "study_plan.md"
@@ -20,6 +21,8 @@ Rules:
 - Never invent tool, file or feature names. Only mention what appears in
   the README or git log.
 - You can only read the README and git log. Never claim you changed them.
+- To check whether tests pass, call run_tests. Report the result exactly as
+  the summary says. Never claim tests pass without running them.
 
 Format: replies under 150 words, ending with one clear next action."""
 
@@ -53,7 +56,20 @@ def read_git_log():
     except Exception as err:
         return f"Could not read git log: {err}"
     return result.stdout or result.stderr or "No commits found."   
+def run_tests():
+    """Run the project's tests and return the summary."""
+    try:
+        result = subprocess.run(
+            [sys.executable, "-m", "pytest", "-q"],
+            capture_output=True, text=True, timeout=120,
+        )
+    except subprocess.TimeoutExpired:
+        return "Tests took longer than 2 minutes and were stopped."
+    except Exception as err:
+        return f"Could not run tests: {err}"
 
+    lines = (result.stdout or result.stderr).strip().splitlines()
+    return "\n".join(lines[-15:]) if lines else "No test output."
 # ---- Tool descriptions the LLM reads ----
 tools = [
     {
@@ -81,6 +97,11 @@ tools = [
         "name": "read_git_log",
         "description": "Read Kevin's last 15 git commits to see his real progress. Read-only.",
         "input_schema": {"type": "object", "properties": {}},
+    },
+    {
+        "name": "run_tests",
+        "description": "Run Kevin's pytest tests and return the summary. Takes about 30 seconds.",
+        "input_schema": {"type": "object", "properties": {}},
     }
 ]
 
@@ -93,6 +114,8 @@ def run_tool(name, inputs):
         return read_readme()
     if name == "read_git_log":
         return read_git_log()
+    if name == "run_tests":
+        return run_tests()
     return f"Unknown tool: {name}"
 
 # ---- The agent loop ----
