@@ -151,41 +151,44 @@ def run_tool(name, inputs):
     return f"Unknown tool: {name}"
 
 # ---- The agent loop ----
-history = []
-print("Study coach ready. Type 'quit' to stop.")
+def main():
+    history = []
+    print("Study coach ready. Type 'quit' to stop.")
 
-while True:
-    user_text = input("You: ")
-    if user_text.lower() in ("quit", "exit"):
-        break
-    history.append({"role": "user", "content": user_text})
+    while True:
+        user_text = input("You: ")
+        if user_text.lower() in ("quit", "exit"):
+            break
+        history.append({"role": "user", "content": user_text})
 
-    while True:  # keep going until the LLM gives a final answer
-        response = client.messages.create(
-            model="claude-sonnet-5-5",
-            max_tokens=8000,
-            system=SYSTEM,
-            tools=tools,
-            messages=history,
-        )
-        history.append({"role": "assistant", "content": response.content})
+        while True:  # keep going until the LLM gives a final answer
+            response = client.messages.create(
+                model="claude-sonnet-5-5",
+                max_tokens=8000,
+                system=SYSTEM,
+                tools=tools,
+                messages=history,
+            )
+            history.append({"role": "assistant", "content": response.content})
 
-        for block in response.content:
-            if block.type == "text":
-                print("Coach:", block.text)
+            for block in response.content:
+                if block.type == "text":
+                    print("Coach:", block.text)
 
-        if response.stop_reason != "tool_use":
-            break  # final answer, wait for the next user input
+            if response.stop_reason != "tool_use":
+                break  # final answer, wait for the next user input
 
-        # The LLM requested tools: run them and send back the results
-        results = []
-        for block in response.content:
-            if block.type == "tool_use":
-                print(f"  [running tool: {block.name}]")
-                output = run_tool(block.name, block.input)
-                results.append({
-                    "type": "tool_result",
-                    "tool_use_id": block.id,
-                    "content": output,
-                })
-        history.append({"role": "user", "content": results})
+            # The LLM requested tools: run them and send back the results
+            results = []
+            for block in response.content:
+                if block.type == "tool_use":
+                    print(f"  [running tool: {block.name}]")
+                    output = run_tool(block.name, block.input)
+                    results.append({
+                        "type": "tool_result",
+                        "tool_use_id": block.id,
+                        "content": output,
+                    })
+            history.append({"role": "user", "content": results})
+if __name__ == "__main__":
+    main()            
