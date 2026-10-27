@@ -63,8 +63,11 @@ into this folder to use `search_manual`. Without it, the manual tests are skippe
 
 ## Next
 
-Finish the study coach upgrade: a draft-only README writer that never touches README.md.
-Then add basic evals: a script that runs test questions and prints pass/fail.
+## Next
+
+Session 3: automatic tests for the study coach's tools, including proof that
+the draft writer can never touch README.md. Then basic evals: a script that
+runs test questions against the agents and prints pass/fail.
 
 ## Background
 
