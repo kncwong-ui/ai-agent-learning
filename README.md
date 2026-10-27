@@ -27,7 +27,9 @@ pip install -r requirements.txt
 export ANTHROPIC_API_KEY="your-key-here"
 python coach.py
 ```
+
 The API key is read from an environment variable and is never stored in this project.
+
 ## Running the tests
 
 ```bash
@@ -36,6 +38,7 @@ pytest -v
 
 The tests check that every fault row is complete, unknown codes are never guessed,
 and safety steps (LOTO) are never accidentally removed from the fault table.
+The manual tests check that hand-verified questions find the right manual pages.
 
 ## The drive manual
 
@@ -56,12 +59,15 @@ into this folder to use `search_manual`. Without it, the manual tests are skippe
 - Letting an agent write safely: it suggests into a review queue, and a human approves before anything becomes verified
 - RAG: searching a real manual, citing page numbers, and refusing to answer from weak matches
 - Measuring retrieval with a golden set of hand-verified questions
+- Giving an agent read-only tools so it checks my real progress (git log, README, tests) instead of guessing
+
 ## Next
 
-Study coach upgrade: read-only progress tools, then a draft-only README writer.
+Finish the study coach upgrade: a draft-only README writer that never touches README.md.
+Then add basic evals: a script that runs test questions and prints pass/fail.
 
 ## Background
 
 - 10+ years of experience PLC programs of Rockwell Allen Bradley products including ControlLogix/CompactLogix
-- Hand on Motor Control, Drives and Robotic Program Operation in automation environment
+- Hands on Motor Control, Drives and Robotic Program Operation in automation environment
 - Maintenance, PM on automation control system in manufacture assembly line

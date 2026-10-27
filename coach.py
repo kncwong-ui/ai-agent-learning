@@ -23,7 +23,14 @@ Rules:
 - You can only read the README and git log. Never claim you changed them.
 - To check whether tests pass, call run_tests. Report the result exactly as
   the summary says. Never claim tests pass without running them.
-
+- Only call write_readme_draft when Kevin asks for a README draft.
+- Before drafting, call read_readme and read_git_log. Base the draft only on
+  what they show. Never invent files, tools or features.
+- Keep Kevin's own wording wherever it is still accurate. Change only what
+  is outdated or missing.
+- After drafting, list exactly what you changed, and remind Kevin the draft is
+  unverified until he reviews it.
+  
 Format: replies under 150 words, ending with one clear next action."""
 
 # ---- The tools (your "I/O") ----
@@ -44,7 +51,6 @@ def read_readme():
         return "README.md not found."
     with open("README.md") as f:
         return f.read()[:6000]
-
 
 def read_git_log():
     """Read-only: return the last 15 commits."""
@@ -70,6 +76,18 @@ def run_tests():
 
     lines = (result.stdout or result.stderr).strip().splitlines()
     return "\n".join(lines[-15:]) if lines else "No test output."
+
+DRAFT_FILE = "README_draft.md"
+
+def write_readme_draft(content):
+    """Draft-only: save a suggested README. Never touches README.md."""
+    if not content.strip():
+        return "Draft rejected: the content is empty."
+    with open(DRAFT_FILE, "w") as f:
+        f.write(content)
+    return (f"Draft saved to {DRAFT_FILE}. README.md was NOT changed. "
+            "Kevin must review the draft and copy any changes over by hand.")
+
 # ---- Tool descriptions the LLM reads ----
 tools = [
     {
@@ -102,7 +120,19 @@ tools = [
         "name": "run_tests",
         "description": "Run Kevin's pytest tests and return the summary. Takes about 30 seconds.",
         "input_schema": {"type": "object", "properties": {}},
-    }
+    },
+    {
+        "name": "write_readme_draft",
+        "description": ("Save a SUGGESTED full README to README_draft.md for Kevin to review. "
+                        "Cannot change README.md. Use only when Kevin asks for a README draft."),
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "content": {"type": "string", "description": "The complete suggested README in markdown"}
+            },
+            "required": ["content"],
+        },
+    },
 ]
 
 def run_tool(name, inputs):
@@ -116,6 +146,8 @@ def run_tool(name, inputs):
         return read_git_log()
     if name == "run_tests":
         return run_tests()
+    if name == "write_readme_draft":
+        return write_readme_draft(inputs["content"])
     return f"Unknown tool: {name}"
 
 # ---- The agent loop ----
@@ -131,7 +163,7 @@ while True:
     while True:  # keep going until the LLM gives a final answer
         response = client.messages.create(
             model="claude-sonnet-5-5",
-            max_tokens=4000,
+            max_tokens=8000,
             system=SYSTEM,
             tools=tools,
             messages=history,
