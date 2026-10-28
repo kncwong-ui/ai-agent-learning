@@ -40,6 +40,7 @@ pytest -v
 The tests check that every fault row is complete, unknown codes are never guessed,
 and safety steps (LOTO) are never accidentally removed from the fault table.
 The manual tests check that hand-verified questions find the right manual pages.
+The coach tests prove the README draft tool can never touch README.md or choose its own filename.
 
 ## The drive manual
 
