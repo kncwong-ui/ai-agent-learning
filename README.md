@@ -18,6 +18,27 @@ using the Anthropic API.
 | `manual.py` | Reads, cleans and searches the PowerFlex 755T/755TS programming manual (RAG) |
 | `test_manual.py` | Golden-set tests: verified questions must find the right manual pages |
 | `test_coach.py` | Tests for the coach: drafts never touch README.md, and the draft tool can't choose a filename |
+## Sample conversation
+
+A real exchange with `fault_agent.py`:
+
+> **Me:** Conveyor drive tripped on F5 while stopping, belt loaded and going uphill.
+>
+> *Tool call: `lookup_fault('F005')`*
+>
+> **Agent:** **F005 – OverVoltage**
+>
+> **Trip hint match:** You said it trips during stopping, so the "During decel: decel time too short for the load inertia" hint matches. The "decline conveyor or lowering load: overhauling load" hint doesn't match as given, because your belt is going uphill.
+>
+> **Checks, in order:** 1. Increase the decel time. 2. Check the bus regulator setting. 3. Consider dynamic braking.
+>
+> **General knowledge (not from the table):** A loaded belt going uphill can still roll back or coast down on stopping... This is unverified, so treat it as a possibility only.
+
+What this shows:
+
+- **Verified data first:** causes and checks come from the fault table, not the AI's memory
+- **Reasoning from my field knowledge:** the trip hints, including the incline vs. decline correction, are mine
+- **Guesses are labeled:** anything not from the table is marked as unverified
 
 ## Setup
 
@@ -40,7 +61,7 @@ pytest -v
 The tests check that every fault row is complete, unknown codes are never guessed,
 and safety steps (LOTO) are never accidentally removed from the fault table.
 The manual tests check that hand-verified questions find the right manual pages.
-The coach tests prove the README draft tool can never touch README.md or choose its own filename.
+The coach tests check that the README draft tool leaves README.md unchanged and cannot choose its own filename.
 
 ## The drive manual
 
