@@ -17,6 +17,7 @@ using the Anthropic API.
 | `review.py` | Review queue: approve or reject the agent's suggested faults |
 | `manual.py` | Reads, cleans and searches the PowerFlex 755T/755TS programming manual (RAG) |
 | `test_manual.py` | Golden-set tests: verified questions must find the right manual pages |
+| `test_coach.py` | Tests for the coach: drafts never touch README.md, and the draft tool can't choose a filename |
 
 ## Setup
 
@@ -63,9 +64,8 @@ into this folder to use `search_manual`. Without it, the manual tests are skippe
 
 ## Next
 
-Session 3: automatic tests for the study coach's tools, including proof that
-the draft writer can never touch README.md. Then basic evals: a script that
-runs test questions against the agents and prints pass/fail.
+A sample conversation from the fault agent in this README, then basic evals:
+a script that runs test questions against the agents and prints pass/fail.
 
 ## Background
 
