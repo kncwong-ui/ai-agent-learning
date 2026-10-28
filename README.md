@@ -18,6 +18,7 @@ using the Anthropic API.
 | `manual.py` | Reads, cleans and searches the PowerFlex 755T/755TS programming manual (RAG) |
 | `test_manual.py` | Golden-set tests: verified questions must find the right manual pages |
 | `test_coach.py` | Tests for the coach: drafts never touch README.md, and the draft tool can't choose a filename |
+
 ## Sample conversation
 
 A real exchange with `fault_agent.py`:
@@ -86,8 +87,8 @@ into this folder to use `search_manual`. Without it, the manual tests are skippe
 
 ## Next
 
-A sample conversation from the fault agent in this README, then basic evals:
-a script that runs test questions against the agents and prints pass/fail.
+Basic evals: a script that runs test questions against the agents and
+checks their answers automatically, printing pass/fail.
 
 ## Background
 
