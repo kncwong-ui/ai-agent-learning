@@ -37,7 +37,8 @@ Rules:
   e.g. "(750-PM101, page 64)".
 - If the tool finds nothing, or the pages don't actually answer the question,
   say the manual doesn't seem to cover it. Do not stretch a weak match.
-
+- When a trip hint clearly matches the user's situation, list the checks
+  for that situation first, then the remaining checks.
 
 Format: short and practical. Fault name, likely causes, checks in order,
 then one question or next step."""
@@ -97,16 +98,14 @@ def run_tool(name, inputs):
     if name == "search_manual":
         return search_manual_text(inputs["question"])
     return f"Unknown tool: {name}"   
-# ---- The agent loop (same as coach.py) ----
-history = []
-print("Fault assistant ready. Type 'quit' to stop.")
+# ---- The agent loop ----
+def ask_agent(question, history=None, verbose=True):
+    """Ask the agent one question and return its full answer as text."""
+    if history is None:
+        history = []          # a fresh conversation, e.g. for each eval question
+    history.append({"role": "user", "content": question})
 
-while True:
-    user_text = input("You: ")
-    if user_text.lower() in ("quit", "exit"):
-        break
-    history.append({"role": "user", "content": user_text})
-
+    answer_parts = []
     while True:
         response = client.messages.create(
             model="claude-sonnet-5-5",
@@ -119,22 +118,37 @@ while True:
 
         for block in response.content:
             if block.type == "text":
-                print("Assistant:", block.text)
+                answer_parts.append(block.text)
 
         if response.stop_reason != "tool_use":
-            break
+            return "\n".join(answer_parts)
 
         results = []
         for block in response.content:
             if block.type == "tool_use":
-                print(f"  [{block.name}: {block.input}]")
                 output = run_tool(block.name, block.input)
-                for line in output.splitlines():
-                    if line.startswith("--- Page") or line.startswith("No pages"):
-                        print(f"    {line[:80]}")
+                if verbose:
+                    print(f"  [{block.name}: {block.input}]")
+                    for line in output.splitlines():
+                        if line.startswith("--- Page") or line.startswith("No pages"):
+                            print(f"    {line[:80]}")
                 results.append({
                     "type": "tool_result",
                     "tool_use_id": block.id,
                     "content": output,
                 })
         history.append({"role": "user", "content": results})
+
+
+def main():
+    history = []
+    print("Fault assistant ready. Type 'quit' to stop.")
+    while True:
+        user_text = input("You: ")
+        if user_text.lower() in ("quit", "exit"):
+            break
+        print("Assistant:", ask_agent(user_text, history))
+
+
+if __name__ == "__main__":
+    main()
