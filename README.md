@@ -18,6 +18,8 @@ using the Anthropic API.
 | `manual.py` | Reads, cleans and searches the PowerFlex 755T/755TS programming manual (RAG) |
 | `test_manual.py` | Golden-set tests: verified questions must find the right manual pages |
 | `test_coach.py` | Tests for the coach: drafts never touch README.md, and the draft tool can't choose a filename |
+| `evals.md` | Eval questions: what each agent answer must and must not include |
+| `run_evals.py` | Runs the eval questions against the real agent and prints PASS/FAIL |
 
 ## Sample conversation
 
@@ -64,6 +66,17 @@ and safety steps (LOTO) are never accidentally removed from the fault table.
 The manual tests check that hand-verified questions find the right manual pages.
 The coach tests check that the README draft tool leaves README.md unchanged and cannot choose its own filename.
 
+## Running the evals
+
+```bash
+python run_evals.py      # all questions
+python run_evals.py 1    # one question
+```
+
+The tests check the code. The evals check the agent's actual answers, using real
+API calls, so they cost a little and are run separately. Full answers are saved
+to eval_results.md for review.
+
 ## The drive manual
 
 The manual search uses Rockwell's *PowerFlex Drives with TotalFORCE Control
@@ -87,8 +100,8 @@ into this folder to use `search_manual`. Without it, the manual tests are skippe
 
 ## Next
 
-Basic evals: a script that runs test questions against the agents and
-checks their answers automatically, printing pass/fail.
+Connect an agent to my Pump Monitor SCADA project: read-only OPC-UA tools,
+a pump fault table, and fault-injection evals.
 
 ## Background
 

@@ -10,12 +10,14 @@ __pycache__/
 
 # Personal data
 study_plan.md
+
 # Manufacturer manuals: copyrighted, never upload
 *.pdf
 
 # Unverified suggestions: only approved data goes public
 pending_faults.csv
 README_draft.md
+eval_results.md
 
 # Mac system files
 .DS_Store
