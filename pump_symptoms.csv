@@ -1,0 +1,2 @@
+key,name,symptom,likely_causes,checks
+PID_AT_MIN,PID output stuck at minimum,PID CV stuck at 1330 rpm with flow above setpoint and no fault bit,Flow setpoint below what minimum speed delivers (under 7 L/min); Flow transmitter reading high or wrong scaling; PID MINCV clamp set too high,Check the flow setpoint and the HMI slider limits (Auto 7 to 12 L/min); Compare the flow reading with a local gauge; Check the PID MINCV value (should be 1330)
