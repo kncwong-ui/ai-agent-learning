@@ -12,19 +12,28 @@ PUMPS = ("101", "102", "103")
 # APPROVED READ-ONLY NODES.
 # Never add command, push-button, reset or setpoint nodes to this list.
 READ_NODES = {
-    "Running":       "{n}_Running",
-    "Auto mode":     "{n}_AutoMode",
-    "Manual mode":   "{n}_ManualMode",
-    "Speed":         "{n}_Speed",
-    "Pressure":      "{n}_Pressure",
-    "Flow":          "{n}_Flow",
-    "Temperature":   "{n}_Temp",
-    "PID output":    "{n}_PIDOutput",
-    "Fault latched": "{n}_FaultLatch",
-    "Run hours":     "{n}_Hours",
-    "Fault word":    "{n}_Fault",
+    "Running":               "{n}_Running",
+    "Auto mode":             "{n}_AutoMode",
+    "Manual mode":           "{n}_ManualMode",
+    "Speed (rpm)":           "{n}_Speed",
+    "Speed setpoint (rpm)":  "{n}_SpeedSP",
+    "Speed low limit (rpm)": "{n}_SpeedLoLim",
+    "Speed high limit (rpm)":"{n}_SpeedHiLim",
+    "Flow (L/min)":          "{n}_Flow",
+    "Flow setpoint (L/min)": "{n}_FlowSP",
+    "Flow low limit":       "{n}_FlowLoLim",
+    "Flow high limit":       "{n}_FlowHiLim",
+    "Pressure":              "{n}_Pressure",
+    "Pressure low limit":    "{n}_PressLoLim",
+    "Pressure high limit":   "{n}_PressHiLim",
+    "Temperature":           "{n}_Temp",
+    "Temperature low limit": "{n}_TempLoLim",
+    "Temperature high limit":"{n}_TempHiLim",
+    "PID output (% of speed range, 0% = low limit)": "{n}_PIDOutput",
+    "Fault latched":         "{n}_FaultLatch",
+    "Run hours":             "{n}_Hours",
+    "Fault word":            "{n}_Fault",
 }
-
 
 def normalize_pump(pump):
     """Accept 'PUMP-101', 'P101', '101' and return '101'."""

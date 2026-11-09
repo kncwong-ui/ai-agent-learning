@@ -1,0 +1,7 @@
+pump,topic,fact
+PUMP-101,speed_ramp,Speed ramps 18.8 rpm per 100 ms (PLC periodic task); 0 to 1330 rpm takes about 7.1 s; 0 to 1450 rpm about 7.7 s
+PUMP-101,stop_ramp,On stop the speed ramps down at the same 18.8 rpm per 100 ms; from 1660 rpm it takes about 9 s
+PUMP-101,manual_speed,In Manual the speed is set by the HMI slider from 1300 to 1900 rpm; below 1330 sets LOW_SPEED and above 1880 sets HIGH_SPEED
+PUMP-101,flow_pid,Flow PID P101_Flow_PID runs in the 100 ms periodic task: KP 0.5; KI 0.5; UPD 0.1 s; output range 1330 to 1880 rpm; Auto flow setpoint limited to 7 to 12 L/min in the PLC and on the HMI slider
+PUMP-101,pid_output_units,PID output on the HMI and OPC is percent of 1330 to 1880 rpm: 0% = 1330 rpm; 20% = 1440 rpm; 100% = 1880 rpm
+PUMP-101,flow_simulation,Flow is simulated from the speed command: flow = (speed - 1330) x 5 / 550 + 7; at speed 0 it reads -5.09 L/min which is a simulation artifact and not real reverse flow

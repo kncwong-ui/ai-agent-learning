@@ -2,6 +2,8 @@ import anthropic
 from pump_live import read_pump_status
 from pump_history import recent_alarm_events
 from pump_faults import describe_fault_word
+from pump_symptoms import list_symptoms
+from pump_info import read_pump_info
 
 client = anthropic.Anthropic()
 
@@ -21,10 +23,15 @@ How to diagnose:
 - When several alarms start at the same time, look for ONE root cause using the trip
   hints (for example high speed + high pressure + high flow together = overspeed).
 - Compare an event's duration with a normal start or stop ramp before calling it a fault.
+  Get the ramp times from read_pump_info; never assume them.
 - Answer only from the tool results. Anything else goes under
   "General knowledge (not from the table)".
 - Keep LOTO steps exactly as written, and remind the user to follow site safety procedures.
 - If a tool says it cannot read data, say so. Never guess values or events.
+- If the fault word is 0 but the values look wrong, call list_symptoms and check the causes in the order listed.
+- If the fault word is 0 but the values look wrong, call list_symptoms and check the causes in the order listed.
+- Compare live values against the limits and setpoints from read_pump_status, not against the tables.
+- If the PID output is 0% and speed sits at the low limit with flow above the flow setpoint, that is PID_AT_MIN.
 
 Format:
 **Diagnosis:** the most likely cause, in one or two sentences.
@@ -64,6 +71,24 @@ tools = [
             "required": ["fault_word"],
         },
     },
+    {
+    "name": "list_symptoms",
+    "description": "Read the verified table of pump problems that set NO fault bit "
+                   "(e.g. PID output stuck at minimum). Use when the live values look wrong "
+                   "but the fault word is 0.",
+    "input_schema": {"type": "object", "properties": {}},
+    },
+    {
+        "name": "read_pump_info",
+        "description": "Read verified facts about one pump: normal start and stop ramp times, "
+                       "PID settings, PID output units and simulation notes. Use before deciding "
+                       "whether an alarm lasted longer than a normal ramp.",
+        "input_schema": {
+            "type": "object",
+            "properties": {"pump": {"type": "string", "description": "e.g. 'PUMP-101' or '101'"}},
+            "required": ["pump"],
+        },
+    },
 ]
 
 
@@ -74,6 +99,10 @@ def run_tool(name, inputs):
         return recent_alarm_events(inputs["pump"], inputs.get("limit", 20))
     if name == "decode_fault_word":
         return describe_fault_word(inputs["fault_word"])
+    if name == "list_symptoms":
+        return list_symptoms()
+    if name == "read_pump_info":
+        return read_pump_info(inputs["pump"])
     return f"Unknown tool: {name}"
 
 
