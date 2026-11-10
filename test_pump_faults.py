@@ -9,8 +9,8 @@ def test_every_row_is_complete():
         assert all(v and v.strip() for v in row.values()), f"bit {bit} has an empty column"
 
 
-def test_bits_are_0_to_13_with_no_gaps():
-    assert sorted(load_pump_faults()) == list(range(14))
+def test_bits_are_0_to_14_with_no_gaps():
+    assert sorted(load_pump_faults()) == list(range(15))
 
 
 def test_hands_on_checks_start_with_loto():

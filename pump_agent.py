@@ -31,7 +31,6 @@ How to diagnose:
 - If the fault word is 0 but the values look wrong, call list_symptoms and check the causes in the order listed.
 - If the fault word is 0 but the values look wrong, call list_symptoms and check the causes in the order listed.
 - Compare live values against the limits and setpoints from read_pump_status, not against the tables.
-- If the PID output is 0% and speed sits at the low limit with flow above the flow setpoint, that is PID_AT_MIN.
 
 Format:
 **Diagnosis:** the most likely cause, in one or two sentences.
