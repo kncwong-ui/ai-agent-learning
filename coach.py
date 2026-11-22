@@ -149,18 +149,31 @@ def run_tool(name, inputs):
     if name == "write_readme_draft":
         return write_readme_draft(inputs["content"])
     return f"Unknown tool: {name}"
-
+def read_message():
+    """Read one line, or several lines between two lines of three quotes."""
+    first = input("You: ").strip()
+    if first != '"""':
+        return first
+    print('  (multi-line mode: paste your text, then type """ on its own line)')
+    lines = []
+    while True:
+        line = input()
+        if line.strip() == '"""':
+            break
+        lines.append(line)
+    return "\n".join(lines).strip()
 # ---- The agent loop ----
 def main():
     history = []
     print("Study coach ready. Type 'quit' to stop.")
 
     while True:
-        user_text = input("You: ")
+        user_text = read_message()
+        if not user_text:
+            continue  # empty line: don't send it
         if user_text.lower() in ("quit", "exit"):
             break
         history.append({"role": "user", "content": user_text})
-
         while True:  # keep going until the LLM gives a final answer
             response = client.messages.create(
                 model="claude-sonnet-5-5",
