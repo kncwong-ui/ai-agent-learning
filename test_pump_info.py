@@ -26,6 +26,13 @@ def test_pump_101_has_ramp_facts():
     assert "7.1 s" in text
 
 
+def test_pump_102_and_103_have_ramp_facts():
+    for pump in ("PUMP-102", "PUMP-103"):
+        text = read_pump_info(pump)
+        assert "15.5 rpm" in text
+        assert "1350" in text
+
+
 def test_pump_without_facts_is_not_guessed():
-    text = read_pump_info("PUMP-103")
+    text = read_pump_info("PUMP-104")
     assert "Do not guess" in text

@@ -2,9 +2,33 @@ pump,topic,fact
 PUMP-101,speed_ramp,Speed ramps 18.8 rpm per 100 ms (PLC periodic task); 0 to 1330 rpm takes about 7.1 s; 0 to 1450 rpm about 7.7 s
 PUMP-101,stop_ramp,On stop the speed ramps down at the same 18.8 rpm per 100 ms; from 1660 rpm it takes about 9 s
 PUMP-101,manual_speed,In Manual the speed is set by the HMI slider from 1300 to 1900 rpm; below 1330 sets LOW_SPEED and above 1880 sets HIGH_SPEED
-PUMP-101,flow_pid,Flow PID P101_Flow_PID runs in the 100 ms periodic task: KP 0.5; KI 0.5; UPD 0.1 s; output range 1330 to 1880 rpm; Auto flow setpoint limited to 7 to 12 L/min
-PUMP-101,startup_hold,The PID is held in software manual (.SWM) at 1330 rpm while the pump is stopped or below 1330 rpm; it is released when the ramp reaches 1330; a start reaches setpoint in about 7 s with no overshoot
-PUMP-101,setpoint_step,Setpoint steps of 1 to 2 L/min overshoot about 2%; steps of 3 to 4 L/min overshoot 5 to 13% and settle in 3 to 6 s
+PUMP-101,flow_pid,Flow PID P101_Flow_PID runs in the 100 ms periodic task: KP 0.5; KI 5.0; UPD 0.1 s; output range 1330 to 1880 rpm; Auto flow setpoint limited to 7 to 12 L/min
+PUMP-101,startup_hold,While the pump is not in Auto the PID output tracks the actual speed (.SO with .SWM); while stopped the speed setpoint resets to 1330 rpm; a start ramps to 1330 rpm (flow 7 L/min) and waits; pressing Auto takes over bumpless with no jump
+PUMP-101,setpoint_step,In Auto setpoint steps settle in about 1 to 2 s; a 2 L/min step right after Auto overshot about 6%
 PUMP-101,flow_dead_zone,Below about 560 rpm the simulated flow is 0; the flow sim is clamped at 0 before it is written to P101_Flow_CTL
 PUMP-101,pid_output_units,PID output on the HMI and OPC is percent of 1330 to 1880 rpm: 0% = 1330 rpm; 20% = 1440 rpm; 100% = 1880 rpm
-PUMP-101,flow_simulation,Flow is simulated from the ramped speed P101_SpeedSPTest: flow = (speed - 1330) x 5 / 550 + 7 (+ P101_FlowOffset for fault tests); clamped to 0 below about 560 rpm
+PUMP-101,flow_simulation,Flow is simulated from the ramped speed P101_Speed_CTL: flow = (speed - 1330) x 5 / 550 + 7 (+ P101_FlowOffset for fault tests); clamped to 0 below about 560 rpm
+PUMP-101,auto_mode,Auto can only be selected while the pump is running (AutoReady needs Running); Auto drops on every stop and must be pressed again after each start
+PUMP-101,setpoint_tracking,While not in Auto the flow setpoint follows the actual flow (clamped 7 to 12 L/min); the HMI slider returns to 7 on stop; the setpoint can only be changed in Auto
+PUMP-102,speed_ramp,Speed ramps 15.5 rpm per 100 ms (P_SpeedRamp AOI in the periodic task; step = speed high limit / 100); 0 to 1350 rpm takes about 8.7 s
+PUMP-102,stop_ramp,On stop the speed ramps down at the same 15.5 rpm per 100 ms; from 1550 rpm it takes about 10 s
+PUMP-102,manual_speed,In Manual the speed is set by the HMI slider from 1300 to 1900 rpm; below 1350 sets LOW_SPEED and above 1550 sets HIGH_SPEED
+PUMP-102,flow_pid,Flow PID P102_Flow_PID runs in the 100 ms periodic task: UPD 0.1 s; output range 1350 to 1550 rpm; Auto flow setpoint limited to 7 to 12 L/min
+PUMP-102,startup_hold,While the pump is not in Auto the PID output tracks the actual speed (.SO with .SWM); while stopped the speed setpoint resets to 1350 rpm; a start ramps to 1350 rpm (flow 7 L/min) and waits; pressing Auto takes over bumpless with no jump
+PUMP-102,setpoint_step,In Auto setpoint steps of up to 5 L/min settle in about 2 s with no overshoot
+PUMP-102,flow_dead_zone,Below about 1070 rpm the simulated flow is 0; the flow sim is clamped at 0 before it is written to P102_Flow_CTL
+PUMP-102,pid_output_units,PID output on the HMI and OPC is percent of 1350 to 1550 rpm: 0% = 1350 rpm; 50% = 1450 rpm; 100% = 1550 rpm
+PUMP-102,flow_simulation,Flow is simulated from the ramped speed P102_Speed_CTL: flow = (speed - 1350) x 5 / 200 + 7 (+ P102_FlowOffset for fault tests); clamped to 0 below about 1070 rpm
+PUMP-102,auto_mode,Auto can only be selected while the pump is running (AutoReady needs Running); Auto drops on every stop and must be pressed again after each start
+PUMP-102,setpoint_tracking,While not in Auto the flow setpoint follows the actual flow (clamped 7 to 12 L/min); the HMI slider returns to 7 on stop; the setpoint can only be changed in Auto
+PUMP-103,speed_ramp,Speed ramps 15.5 rpm per 100 ms (P_SpeedRamp AOI in the periodic task; step = speed high limit / 100); 0 to 1350 rpm takes about 8.7 s
+PUMP-103,stop_ramp,On stop the speed ramps down at the same 15.5 rpm per 100 ms; from 1550 rpm it takes about 10 s
+PUMP-103,manual_speed,In Manual the speed is set by the HMI slider from 1350 to 1550 rpm; below 1350 sets LOW_SPEED and above 1550 sets HIGH_SPEED
+PUMP-103,flow_pid,Flow PID P103_Flow_PID runs in the 100 ms periodic task: UPD 0.1 s; output range 1350 to 1550 rpm; Auto flow setpoint limited to 7 to 12 L/min
+PUMP-103,startup_hold,While the pump is not in Auto the PID output tracks the actual speed (.SO with .SWM); while stopped the speed setpoint resets to 1350 rpm; a start ramps to 1350 rpm (flow 7 L/min) and waits; pressing Auto takes over bumpless with no jump
+PUMP-103,setpoint_step,In Auto setpoint steps of up to 5 L/min settle in about 2 s with no overshoot
+PUMP-103,flow_dead_zone,Below about 1070 rpm the simulated flow is 0; the flow sim is clamped at 0 before it is written to P103_Flow_CTL
+PUMP-103,pid_output_units,PID output on the HMI and OPC is percent of 1350 to 1550 rpm: 0% = 1350 rpm; 50% = 1450 rpm; 100% = 1550 rpm
+PUMP-103,flow_simulation,Flow is simulated from the ramped speed P103_Speed_CTL: flow = (speed - 1350) x 5 / 200 + 7 (+ P103_FlowOffset for fault tests); clamped to 0 below about 1070 rpm
+PUMP-103,auto_mode,Auto can only be selected while the pump is running (AutoReady needs Running); Auto drops on every stop and must be pressed again after each start
+PUMP-103,setpoint_tracking,While not in Auto the flow setpoint follows the actual flow (clamped 7 to 12 L/min); the HMI slider returns to 7 on stop; the setpoint can only be changed in Auto
