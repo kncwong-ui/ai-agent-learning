@@ -26,3 +26,6 @@ eval_results.md
 .pytest_cache/
 pump_eval_results.md
 
+# Detector output (machine-specific)
+diagnoses/
+detector_state.json
