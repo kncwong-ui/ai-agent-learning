@@ -1,0 +1,17 @@
+date,pump,area,change,reason
+2026-11-07,PUMP-101,PLC,Flow PID moved into the 100 ms periodic task with UPD 0.1 and BIAS 0; flow setpoint limited to 7 to 12 L/min,PID output was stuck at minimum because the flow setpoint (1.0) was below what minimum speed delivers
+2026-11-09,PUMP-101,PLC,Fault bit 14 PID_AT_MIN added (PID output at 0% with flow above setpoint for 10 s),Detect a PID stuck at minimum; tested with a fake transmitter offset
+2026-11-09,ALL,Pump Monitor,alarm_manager and report_service decode fault bit 14 PID_AT_MIN (LOCAL),Show the new PLC fault bit on the HMI banner and in the historian
+2026-11-12,PUMP-101,PLC,Flow sim clamped at 0 before writing P101_Flow_CTL; start-up hold released when speed reaches minimum,Negative flow readings at start and a 3 s pause at minimum speed
+2026-11-13,PUMP-101,PLC,Speed ramp moved into the P_SpeedRamp Add-On Instruction,Same ramp logic reusable for all three pumps
+2026-11-16,PUMP-102,PLC,Speed ramp AOI; PID moved to periodic task; bit 14; LOW alarm start delay; flow sim rewritten (rung used tag P102_Running by mistake),Bring P102 to the same standard as P101
+2026-11-16,PUMP-103,PLC,Speed ramp AOI; PID moved to periodic task; bit 14; LOW alarm start delay; flow sim rewritten,Bring P103 to the same standard as P101
+2026-11-17,PUMP-102,PLC,Flow rung fixed: XIC(P102_Running) changed to XIC(P102_Running_CTL),BUG: the old tag was never set so P102 flow stayed 0 while running from 2026-11-16 to 2026-11-17; LOW_FLOW alarms in that window were false alarms
+2026-11-17,PUMP-101,PLC,Flow sim and start-up hold read P101_Speed_CTL instead of P101_SpeedSPTest; stray MOV 0 to speed rungs removed; PID UPD set back to 0.1,BUG: P101_SpeedSPTest was no longer written so P101 flow read 0 and the PID was held at minimum on 2026-11-16
+2026-11-17,PUMP-102,HMI,Pump102 view bindings fixed: Stop button and slider wrote to PUMP_101,Copied view still pointed at PUMP_101 tags
+2026-11-17,PUMP-103,HMI,Pump103 view bindings fixed: Auto/Manual buttons and Reset wrote to PUMP_102; slider wrote to PUMP_101,Copied view still pointed at other pumps; P103 could not enter Auto
+2026-11-18,ALL,PLC,Speed setpoint resets to minimum while stopped and not in Manual,Starts ramped to the old speed and overshot until Auto was pressed
+2026-11-19,ALL,PLC,Setpoint tracking: flow setpoint follows actual flow while not in Auto,HMI slider stayed at an old value while the pump ran at minimum
+2026-11-20,ALL,Pump Monitor,PLC poll 2.0 to 0.5 s; alarm CONFIRM_SCANS 3 to 12 (confirm time stays 6 s),Smoother HMI gauges
+2026-11-21,ALL,PLC,Bumpless Auto: PID output tracks actual speed (.SO and .SWM) while not in Auto,Flow jumped when Auto was pressed because the PID resumed from its old output
+2026-11-24,PUMP-101,PLC,PID gains set to KP 0.5; KI 3.0; KD 0,Reduce overshoot on large setpoint steps

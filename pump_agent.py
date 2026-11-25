@@ -4,6 +4,7 @@ from pump_history import recent_alarm_events
 from pump_faults import describe_fault_word
 from pump_symptoms import list_symptoms
 from pump_info import read_pump_info
+from pump_changes import read_change_log
 
 client = anthropic.Anthropic()
 
@@ -29,8 +30,11 @@ How to diagnose:
 - Keep LOTO steps exactly as written, and remind the user to follow site safety procedures.
 - If a tool says it cannot read data, say so. Never guess values or events.
 - If the fault word is 0 but the values look wrong, call list_symptoms and check the causes in the order listed.
-- If the fault word is 0 but the values look wrong, call list_symptoms and check the causes in the order listed.
 - Compare live values against the limits and setpoints from read_pump_status, not against the tables.
+- Before blaming the process for past alarms, call read_change_log for that pump. If a PLC, HMI or
+  software change made after those alarms fixed a related bug, say the alarms were most likely caused
+  by that bug and cite the change date. If the user says something was changed or fixed, check it in
+  the change log and say whether the record confirms it.
 
 Format:
 **Diagnosis:** the most likely cause, in one or two sentences.
@@ -88,6 +92,20 @@ tools = [
             "required": ["pump"],
         },
     },
+    {
+        "name": "read_change_log",
+        "description": "Read the verified change log (PLC, HMI and Pump Monitor changes) for one pump, "
+                       "including changes that apply to ALL pumps. Use it to tell software or logic "
+                       "problems from process problems, especially for past alarms.",
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "pump": {"type": "string", "description": "e.g. 'PUMP-102' or '102'"},
+                "since": {"type": "string", "description": "Optional start date, e.g. 2026-11-15"},
+            },
+            "required": ["pump"],
+        },
+    },
 ]
 
 
@@ -102,6 +120,8 @@ def run_tool(name, inputs):
         return list_symptoms()
     if name == "read_pump_info":
         return read_pump_info(inputs["pump"])
+    if name == "read_change_log":
+        return read_change_log(inputs["pump"], inputs.get("since"))
     return f"Unknown tool: {name}"
 
 

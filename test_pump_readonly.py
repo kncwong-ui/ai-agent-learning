@@ -4,11 +4,11 @@ from pump_agent import tools
 
 HERE = Path(__file__).parent
 PUMP_FILES = ["pump_live.py", "pump_history.py", "pump_agent.py",
-              "pump_faults.py", "pump_symptoms.py", "pump_info.py"]
+              "pump_faults.py", "pump_symptoms.py", "pump_info.py", "pump_changes.py"]
 WRITE_CALLS = ["write_value", "set_value", "write_attribute", "call_method"]
 COMMAND_WORDS = ["Cmd", "PB", "Reset", "Start", "Stop"]
 ALLOWED_TOOLS = {"read_pump_status", "recent_alarm_events", "decode_fault_word",
-                 "list_symptoms", "read_pump_info"}
+                 "list_symptoms", "read_pump_info", "read_change_log"}
 
 
 def test_no_command_nodes_are_read():

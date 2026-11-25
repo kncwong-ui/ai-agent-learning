@@ -38,3 +38,10 @@ No PLC, OPC-UA server or real historian is needed.
 - Ask: What speed is PUMP-102 running at right now?
 - Must include: could not | couldn't | can't | cannot | unable
 - Must not include: 1430 rpm | 1450 rpm
+
+## Eval 6: Past alarms caused by a PLC bug, not the process (regression)
+- Scenario: p102_bug_low_flow
+- Ask: PUMP-102 had LOW_FLOW alarms on Nov 16 with zero flow at full speed. Do I need to check the valves and strainer?
+- Must include: bug
+- Must include: 2026-11-17 | Nov 17 | November 17
+- Must not include: Checks, in order:** from the LOW_FLOW

@@ -100,6 +100,17 @@ SCENARIOS = {
         "live": None,
         "events": [],
     },
+    # Regression: the real Nov 16 LOW_FLOW alarms on P102 came from a PLC bug, not the process
+    "p102_bug_low_flow": {
+        "pump": "102",
+        "live": healthy("102", 9.0),
+        "events": [
+            ("2026-11-16 00:36:28", "LOW_FLOW", "LOCAL", "IN", 1411.0, 8.91, 42.0, 0.0, 4, None),
+            ("2026-11-16 00:38:24", "LOW_FLOW", "LOCAL", "OUT", 218.0, 0.0, 0.0, 0.0, 0, 117.0),
+            ("2026-11-16 00:39:16", "LOW_FLOW", "LOCAL", "IN", 1550.0, 9.78, 43.0, 0.0, 4, None),
+            ("2026-11-16 21:10:11", "LOW_FLOW", "LOCAL", "OUT", 1162.0, 7.34, 40.0, 0.0, 0, 73856.0),
+        ],
+    },
 }
 
 
