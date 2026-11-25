@@ -28,6 +28,8 @@ using the Anthropic API.
 | `pump_info.csv` | Verified pump facts per pump: ramp times, PID settings, start-up and Auto behavior |
 | `pump_changes.csv` | Change log (MOC style): verified PLC, HMI and Pump Monitor changes with date and reason |
 | `pump_changes.py` | Pump agent tool: reads the change log (read-only) to tell logic bugs from process problems |
+| `pump_detector.py` | Alarm detector: runs the pump agent automatically when new alarms appear |
+| `test_pump_detector.py` | Detector tests with a temporary historian and a fake agent (no API calls) |
 | `pump_scenarios.py` | Fault-injection scenarios: fake live values and alarm history for evals |
 | `pump_evals.md` | Pump agent eval questions with must / must-not checks |
 | `run_pump_evals.py` | Runs the pump agent evals and prints PASS/FAIL |
@@ -73,7 +75,7 @@ The API key is read from an environment variable and is never stored in this pro
 pytest -v
 ```
 
-Currently 60 tests pass.
+Currently 67 tests pass.
 
 The tests check that every fault row is complete, unknown codes are never guessed,
 and safety steps (LOTO) are never accidentally removed from the fault table.
@@ -102,6 +104,21 @@ the 6 scenarios in `pump_evals.md` against the pump agent.
 python run_pump_evals.py
 ```
 
+## The alarm detector
+
+`pump_detector.py` watches the alarm historian (read-only) and, when a new alarm comes
+in, runs the pump agent once and saves its diagnosis to `diagnoses/`, so the analysis is
+ready before anyone asks. Safety and cost rules:
+
+- The agent it runs is the same read-only pump agent; the detector never writes to the historian
+- Old alarms are never diagnosed: the first run starts from the latest event
+- Alarms that come in together on one pump are one diagnosis (an overspeed is one cause, not three alarms)
+- Cooldown of 5 minutes per pump, and at most 6 diagnoses per hour to cap API cost
+
+```bash
+python pump_detector.py     # Ctrl+C to stop
+```
+
 ## The drive manual
 
 The manual search uses Rockwell's *PowerFlex Drives with TotalFORCE Control
@@ -127,10 +144,11 @@ into this folder to use `search_manual`. Without it, the manual tests are skippe
 - One source of truth: each fact and limit lives in one place
 - Measuring with trend files instead of guessing
 - A change log for the agent: past alarms are checked against PLC/HMI changes, and a real mistake became a regression eval
+- Event-driven agents: a detector triggers the agent on new alarms, with cooldowns and a cost cap
 
 ## Next
 
-1. Step 7: detector/trigger: run the pump agent automatically when a new alarm comes in
+1. To be decided: next agent project
 
 ## Background
 

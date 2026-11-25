@@ -50,7 +50,7 @@ def read_readme():
     if not os.path.exists("README.md"):
         return "README.md not found."
     with open("README.md") as f:
-        return f.read()[:6000]
+        return f.read()[:12000]
 
 def read_git_log():
     """Read-only: return the last 15 commits."""
