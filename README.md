@@ -20,6 +20,16 @@ using the Anthropic API.
 | `test_coach.py` | Tests for the coach: drafts never touch README.md, and the draft tool can't choose a filename |
 | `evals.md` | Eval questions: what each agent answer must and must not include |
 | `run_evals.py` | Runs the eval questions against the real agent and prints PASS/FAIL |
+| `pump_agent.py` | Pump diagnosis agent: combines live values, alarm history and verified pump tables to diagnose faults |
+| `pump_live.py` | Pump agent tool: reads live values over OPC-UA (read-only) |
+| `pump_history.py` | Pump agent tool: reads pump alarm events from the historian (read-only) |
+| `pump_faults.csv` | Pump fault table: fault bits 0–14 with causes, checks and trip hints |
+| `pump_symptoms.csv` | Pump symptoms table for problems with no fault bit |
+| `pump_info.csv` | Verified pump facts per pump: ramp times, PID settings, start-up and Auto behavior |
+| `pump_scenarios.py` | Fault-injection scenarios: fake live values and alarm history for evals |
+| `pump_evals.md` | Pump agent eval questions with must / must-not checks |
+| `run_pump_evals.py` | Runs the pump agent evals and prints PASS/FAIL |
+| `test_pump_readonly.py` | Proves the pump agent can't write: no command nodes, no write calls, approved tools only |
 
 ## Sample conversation
 
@@ -61,10 +71,13 @@ The API key is read from an environment variable and is never stored in this pro
 pytest -v
 ```
 
+Currently 54 tests pass.
+
 The tests check that every fault row is complete, unknown codes are never guessed,
 and safety steps (LOTO) are never accidentally removed from the fault table.
 The manual tests check that hand-verified questions find the right manual pages.
 The coach tests check that the README draft tool leaves README.md unchanged and cannot choose its own filename.
+The pump tests check that the pump agent's tools are read-only, that every pump table row is complete, and that the fault injection works.
 
 ## Running the evals
 
@@ -76,6 +89,16 @@ python run_evals.py 1    # one question
 The tests check the code. The evals check the agent's actual answers, using real
 API calls, so they cost a little and are run separately. Full answers are saved
 to eval_results.md for review.
+
+## Pump agent evals (fault injection)
+
+`pump_scenarios.py` fakes live values and alarm history, so the pump agent can be
+tested without touching the PLC or the real historian. `run_pump_evals.py` runs
+the 5 scenarios in `pump_evals.md` against the pump agent.
+
+```bash
+python run_pump_evals.py
+```
 
 ## The drive manual
 
@@ -97,14 +120,18 @@ into this folder to use `search_manual`. Without it, the manual tests are skippe
 - RAG: searching a real manual, citing page numbers, and refusing to answer from weak matches
 - Measuring retrieval with a golden set of hand-verified questions
 - Giving an agent read-only tools so it checks my real progress (git log, README, tests) instead of guessing
+- Read-only by design: the pump agent's tools can't write, and no-write tests prove it
+- Fault injection for evals: fake the live values and alarm history to test the agent without touching the PLC
+- One source of truth: each fact and limit lives in one place
+- Measuring with trend files instead of guessing
 
 ## Next
 
-Connect an agent to my Pump Monitor SCADA project: read-only OPC-UA tools,
-a pump fault table, and fault-injection evals.
+1. Change log tool
+2. Step 7: detector/trigger
 
 ## Background
 
-- 10+ years of experience PLC programs of Rockwell Allen Bradley products including ControlLogix/CompactLogix
-- Hands on Motor Control, Drives and Robotic Program Operation in automation environment
-- Maintenance, PM on automation control system in manufacture assembly line
+- 10+ years of experience with Rockwell Allen-Bradley PLCs (ControlLogix/CompactLogix)
+- Hands-on motor control, drives and robot operation in automation environments
+- Maintenance and PM of automation control systems on manufacturing assembly lines
