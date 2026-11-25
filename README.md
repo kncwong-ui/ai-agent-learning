@@ -26,6 +26,8 @@ using the Anthropic API.
 | `pump_faults.csv` | Pump fault table: fault bits 0–14 with causes, checks and trip hints |
 | `pump_symptoms.csv` | Pump symptoms table for problems with no fault bit |
 | `pump_info.csv` | Verified pump facts per pump: ramp times, PID settings, start-up and Auto behavior |
+| `pump_changes.csv` | Change log (MOC style): verified PLC, HMI and Pump Monitor changes with date and reason |
+| `pump_changes.py` | Pump agent tool: reads the change log (read-only) to tell logic bugs from process problems |
 | `pump_scenarios.py` | Fault-injection scenarios: fake live values and alarm history for evals |
 | `pump_evals.md` | Pump agent eval questions with must / must-not checks |
 | `run_pump_evals.py` | Runs the pump agent evals and prints PASS/FAIL |
@@ -71,7 +73,7 @@ The API key is read from an environment variable and is never stored in this pro
 pytest -v
 ```
 
-Currently 54 tests pass.
+Currently 60 tests pass.
 
 The tests check that every fault row is complete, unknown codes are never guessed,
 and safety steps (LOTO) are never accidentally removed from the fault table.
@@ -94,7 +96,7 @@ to eval_results.md for review.
 
 `pump_scenarios.py` fakes live values and alarm history, so the pump agent can be
 tested without touching the PLC or the real historian. `run_pump_evals.py` runs
-the 5 scenarios in `pump_evals.md` against the pump agent.
+the 6 scenarios in `pump_evals.md` against the pump agent.
 
 ```bash
 python run_pump_evals.py
@@ -124,11 +126,11 @@ into this folder to use `search_manual`. Without it, the manual tests are skippe
 - Fault injection for evals: fake the live values and alarm history to test the agent without touching the PLC
 - One source of truth: each fact and limit lives in one place
 - Measuring with trend files instead of guessing
+- A change log for the agent: past alarms are checked against PLC/HMI changes, and a real mistake became a regression eval
 
 ## Next
 
-1. Change log tool
-2. Step 7: detector/trigger
+1. Step 7: detector/trigger: run the pump agent automatically when a new alarm comes in
 
 ## Background
 
