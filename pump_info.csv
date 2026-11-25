@@ -2,7 +2,7 @@ pump,topic,fact
 PUMP-101,speed_ramp,Speed ramps 18.8 rpm per 100 ms (PLC periodic task); 0 to 1330 rpm takes about 7.1 s; 0 to 1450 rpm about 7.7 s
 PUMP-101,stop_ramp,On stop the speed ramps down at the same 18.8 rpm per 100 ms; from 1660 rpm it takes about 9 s
 PUMP-101,manual_speed,In Manual the speed is set by the HMI slider from 1300 to 1900 rpm; below 1330 sets LOW_SPEED and above 1880 sets HIGH_SPEED
-PUMP-101,flow_pid,Flow PID P101_Flow_PID runs in the 100 ms periodic task: KP 0.5; KI 5.0; UPD 0.1 s; output range 1330 to 1880 rpm; Auto flow setpoint limited to 7 to 12 L/min
+PUMP-101,flow_pid,Flow PID P101_Flow_PID runs in the 100 ms periodic task: KP 0.5; KI 3.0; KD 0; UPD 0.1 s; output range 1330 to 1880 rpm; Auto flow setpoint limited to 7 to 12 L/min
 PUMP-101,startup_hold,While the pump is not in Auto the PID output tracks the actual speed (.SO with .SWM); while stopped the speed setpoint resets to 1330 rpm; a start ramps to 1330 rpm (flow 7 L/min) and waits; pressing Auto takes over bumpless with no jump
 PUMP-101,setpoint_step,In Auto setpoint steps settle in about 1 to 2 s; a 2 L/min step right after Auto overshot about 6%
 PUMP-101,flow_dead_zone,Below about 560 rpm the simulated flow is 0; the flow sim is clamped at 0 before it is written to P101_Flow_CTL
