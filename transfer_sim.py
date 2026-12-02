@@ -9,7 +9,7 @@ the carriage stops, the way it does on the line:
   bias          stop point no longer matches the carriage: every stop lands high
   thermal       gearbox oil and brake warm up during the shift: stops drift high
   heavy_body    heavier body styles coast further before stopping
-  late_brake    brake sets late or slips: more scatter, mostly past the target
+  late_brake    brake sets late or slips on some stops: they slide further, never shorter
   encoder_slip  coupling slips once: every stop after it is shifted
   comms_delay   the stop command arrives late now and then: random big overshoots
 
@@ -56,8 +56,8 @@ def simulate(causes=(), seed=1, start="2026-12-02 07:00:00", station="ST04"):
             error += 18 * (1 - math.exp(-hours / 2.0))     # warms up, levels off
         if "heavy_body" in causes and body == "SUV":
             error += 9
-        if "late_brake" in causes:
-            error += abs(rng.gauss(0, 7))                   # only ever pushes further
+        if "late_brake" in causes and rng.random() < 0.4:
+            error += rng.expovariate(1 / 9)                 # some stops slide further, never shorter
         if "encoder_slip" in causes and n >= slip_at:
             error += 15
         if "comms_delay" in causes and rng.random() < 0.03:
