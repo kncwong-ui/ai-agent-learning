@@ -29,3 +29,6 @@ pump_eval_results.md
 # Detector output (machine-specific)
 diagnoses/
 detector_state.json
+
+# Simulator output
+transfer_cycles.csv
