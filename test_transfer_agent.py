@@ -5,9 +5,10 @@ from transfer_agent import tools
 import csv
 
 HERE = Path(__file__).parent
-SIM_TO_TABLE = {"bias": "OFFSET_BIAS", "thermal": "THERMAL_DRIFT", "heavy_body": "HEAVY_BODY",
-                "late_brake": "LATE_BRAKE", "encoder_slip": "ENCODER_SLIP",
-                "comms_delay": "COMMS_DELAY"}
+SIM_TO_TABLE = {"slow_speed_high": "SLOW_SPEED_HIGH", "ramp_longer": "RAMP_LONGER",
+                "thermal_slip": "THERMAL_SLIP", "heavy_body": "HEAVY_BODY", "dh_busy": "DH_BUSY",
+                "comms_delay": "COMMS_DELAY", "weak_brake": "WEAK_BRAKE",
+                "encoder_slip": "ENCODER_SLIP"}
 HANDS_ON = ["brake output", "relay", "air gap", "lining", "coupling", "mounting"]
 
 

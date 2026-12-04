@@ -31,6 +31,10 @@ def load_cycles(path=CYCLE_FILE):
     for r in rows:
         for k in ("cycle", "stop_count", "lower", "upper", "in_window"):
             r[k] = int(r[k])
+        if "zero_speed_count" in r:
+            r["zero_speed_count"] = int(r["zero_speed_count"])
+        if "slow_speed" in r:
+            r["slow_speed"] = float(r["slow_speed"])
     return rows
 
 
@@ -90,7 +94,21 @@ def analyze(rows):
         "margin_upper": round(half - recent_high, 1),   # counts left before ~2.5% of stops fault high
         "margin_lower": round(recent_low + half, 1),
         "hours_to_upper": None, "hours_to_lower": None,
+        "far_high": sum(1 for e in errors if e - statistics.median(errors) > 15),
+        "far_low": sum(1 for e in errors if statistics.median(errors) - e > 15),
     }
+    if "slow_speed" in rows[0]:
+        speeds = [r["slow_speed"] for r in rows]
+        result["speed_mean"] = round(statistics.mean(speeds), 1)
+        result["speed_first_hour"] = round(statistics.mean(speeds[:60]), 1)
+        result["speed_last_hour"] = round(statistics.mean(speeds[-60:]), 1)
+    if "zero_speed_count" in rows[0]:
+        creeps = [r["stop_count"] - r["zero_speed_count"] for r in rows]
+        moved = [c for c in creeps if abs(c) >= 3]
+        result["creep_stops"] = len(moved)
+        result["creep_forward"] = sum(1 for c in moved if c > 0)
+        result["creep_back"] = sum(1 for c in moved if c < 0)
+        result["creep_max"] = max((abs(c) for c in creeps), default=0)
     if slope > 0.5 and result["margin_upper"] > 0:
         result["hours_to_upper"] = round(result["margin_upper"] / slope, 1)
     if slope < -0.5 and result["margin_lower"] > 0:
@@ -114,7 +132,7 @@ def describe_stops(path=CYCLE_FILE):
         f"(+-{(a['upper'] - a['lower']) / 2:.0f} counts).",
         f"- Faults (out of window): {a['faults']}",
         f"- Center (average error): {a['mean_error']:+} counts",
-        f"- Spread in the last hour (standard deviation): {a['spread_sd']} counts (a healthy line is about 3)",
+        f"- Spread in the last hour (standard deviation): {a['spread_sd']} counts (a healthy line is about 2)",
         f"- Last hour: high side reaches {a['high_tail']} counts above the middle; low side {a['low_tail']} below "
         f"(equal on a healthy line; a much bigger high side means stops only ever overshoot)",
         f"- Trend: {a['trend_per_hour']:+} counts per hour; first hour average {a['first_hour_mean']:+}, "
@@ -122,9 +140,18 @@ def describe_stops(path=CYCLE_FILE):
         (f"- Sudden step: {a['step_size']:+} counts at {a['step_at']}" if a["step_at"]
          else "- Sudden step: none found"),
         f"- Average error by body style: {bodies}",
+        f"- Far overshoots (more than 15 counts above the middle): {a['far_high']}; "
+        f"far undershoots: {a['far_low']} (a healthy line has none)",
         f"- Margin now: {a['margin_upper']} counts to the upper limit, {a['margin_lower']} to the lower "
         f"(based on the last hour, average +-2 standard deviations; negative = already faulting)",
     ]
+    if "speed_mean" in a:
+        lines.append(f"- Real slow speed: average {a['speed_mean']} counts/s; first hour {a['speed_first_hour']}, "
+                     f"last hour {a['speed_last_hour']} (commissioned at 100)")
+    if "creep_stops" in a:
+        lines.append(f"- Creep after zero speed (count changed by 3 or more before the window check): "
+                     f"{a['creep_stops']} stops ({a['creep_forward']} forward, {a['creep_back']} back), "
+                     f"largest {a['creep_max']} counts (a healthy line has none)")
     if a["hours_to_upper"] is not None:
         lines.append(f"- At this trend the stops reach the upper limit in about {a['hours_to_upper']} h")
     if a["hours_to_lower"] is not None:
