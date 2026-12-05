@@ -32,3 +32,4 @@ detector_state.json
 
 # Simulator output
 transfer_cycles.csv
+transfer_eval_results.md

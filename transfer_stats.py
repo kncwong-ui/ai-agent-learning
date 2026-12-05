@@ -116,8 +116,10 @@ def analyze(rows):
     return result
 
 
-def describe_stops(path=CYCLE_FILE):
+def describe_stops(path=None):
     """Readable report for the agent: numbers only, no diagnosis."""
+    if path is None:
+        path = CYCLE_FILE        # looked up at call time, so tests and evals can swap the file
     try:
         rows = load_cycles(path)
     except FileNotFoundError:
