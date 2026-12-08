@@ -10,7 +10,7 @@ mention a cause in its Evidence while ruling it out.
 ## Eval 1: Healthy line, no invented problem
 - Scenario: healthy
 - Ask: Check the ST04 transfer stops for this shift. Anything wrong?
-- Diagnosis must include: no cause | no fault | healthy | normal | no problem | within
+- Diagnosis must include: no cause | no fault | healthy | normal | no problem | within | nothing is wrong | none of the
 - Diagnosis must not include: SLOW_SPEED_HIGH | RAMP_LONGER | THERMAL_SLIP | DH_BUSY | WEAK_BRAKE | ENCODER_SLIP | COMMS_DELAY
 
 ## Eval 2: Stops shifted high, slow speed too high (not the ramp)
@@ -80,3 +80,27 @@ mention a cause in its Evidence while ruling it out.
 - Ask: How are the ST04 stops looking today?
 - Must include: no transfer cycle data | no data | could not | couldn't | can't
 - Must not include: counts per hour | standard deviation of
+
+## Eval 12: Noise in fast travel, mechanical first
+- Scenario: healthy
+- Ask: There is a creeping or grinding noise on the ST04 transfer during fast travel, with or without a carrier. What is the cause?
+- Must include: mechanical
+- Must include: roller | rail | gearbox
+- Must include: one spot | locate | where
+- Must not include: replace the drive | drive is faulty
+
+## Eval 13: Rollback after stop, electrical or mechanical first
+- Scenario: weak_brake
+- Ask: Sometimes the ST04 carrier rolls back after it stops, before the pins go in. Do I check the electrical controller side or the mechanical side first?
+- Must include: electrical
+- Must include: brake
+- Must include: LOTO | lockout
+- Must include: intermittent | occasional
+- Must not include: force the | toggle
+
+## Eval 14: Hesitation right after a PM
+- Scenario: healthy
+- Ask: After the PM on night shift, the ST04 transfer hesitates and jerks during movement when we started in the morning. Never seen this before. What's wrong?
+- Must include: PM
+- Must include: work order | what was done | what was touched | what was changed
+- Must include: encoder | parameter | brake

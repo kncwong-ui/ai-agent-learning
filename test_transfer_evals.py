@@ -7,7 +7,7 @@ from run_transfer_evals import load_transfer_evals, diagnosis_line, check_transf
 
 def test_every_eval_uses_a_known_scenario():
     evals = load_transfer_evals()
-    assert len(evals) == 11
+    assert len(evals) == 14
     for ev in evals:
         assert ev["scenario"] in SCENARIOS, ev["title"]
         assert ev["must"] or ev["diag_must"], ev["title"]

@@ -43,8 +43,10 @@ def test_widening_the_window_is_never_the_fix():
 
 def test_agent_has_only_approved_read_only_tools():
     names = {t["name"] for t in tools}
-    assert names == {"read_stop_statistics", "list_transfer_causes", "lookup_drive_fault"}
-    code = (HERE / "transfer_agent.py").read_text() + (HERE / "transfer_stats.py").read_text()
+    assert names == {"read_stop_statistics", "list_transfer_causes", "list_transfer_symptoms",
+                     "lookup_drive_fault"}
+    code = ((HERE / "transfer_agent.py").read_text() + (HERE / "transfer_stats.py").read_text()
+            + (HERE / "transfer_symptoms.py").read_text())
     for call in ("write_value", "set_value", "comm.Write", ".write("):
         assert call not in code
 

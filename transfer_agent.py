@@ -1,6 +1,7 @@
 import anthropic
 from transfer_stats import describe_stops
 from transfer_causes import list_transfer_causes
+from transfer_symptoms import list_transfer_symptoms
 from faults import lookup_fault
 
 client = anthropic.Anthropic()
@@ -23,6 +24,15 @@ How to diagnose:
   together: if a sudden step is reported, the shift trend comes from the step; check
   body style averages before calling a spread a brake problem.
 - If the user gives a drive fault code, call lookup_drive_fault.
+- If the user describes something they see, hear or feel (noise, rollback, hesitation,
+  jerk, not indexing), call list_transfer_symptoms and match the symptom AND when in the
+  cycle it happens. Lead with the field clues. Say whether to start on the electrical or
+  the mechanical side and why. Say that the checks are a draft when the status says so.
+  If the symptom or the moment in the cycle is not in the table, say so, then ask the
+  table's kind of questions (when in the cycle, one spot or everywhere, since when, what
+  changed). Still read the stop statistics: they may support or rule out a symptom.
+- Read-only checks come before hands-on checks. Online checks are view only: never
+  suggest forcing outputs or toggling bits.
 - Use the real slow speed and the creep numbers: they separate causes that move the
   stops the same way (for example slow speed too high vs stop ramp too long).
 - If the numbers fit two causes equally, say so and name the one extra check that
@@ -58,6 +68,13 @@ tools = [
         "input_schema": {"type": "object", "properties": {}},
     },
     {
+        "name": "list_transfer_symptoms",
+        "description": "Read the verified table of transfer symptoms (noise, rollback, hesitation) "
+                       "with field clues from the electrician, first questions, electrical vs "
+                       "mechanical, and checks in order.",
+        "input_schema": {"type": "object", "properties": {}},
+    },
+    {
         "name": "lookup_drive_fault",
         "description": "Look up a PowerFlex drive fault code in the verified drive fault table.",
         "input_schema": {
@@ -74,6 +91,8 @@ def run_tool(name, inputs):
         return describe_stops()
     if name == "list_transfer_causes":
         return list_transfer_causes()
+    if name == "list_transfer_symptoms":
+        return list_transfer_symptoms()
     if name == "lookup_drive_fault":
         return lookup_fault(inputs["code"])
     return f"Unknown tool: {name}"
