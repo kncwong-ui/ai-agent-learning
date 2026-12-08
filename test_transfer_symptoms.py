@@ -39,5 +39,7 @@ def test_no_forcing_outputs():
         assert "force the" not in text and "toggle" not in text, r["key"]
 
 
-def test_draft_status_is_shown_to_the_agent():
-    assert "not yet reviewed by Kevin" in list_transfer_symptoms()
+def test_review_status_is_shown_to_the_agent():
+    text = list_transfer_symptoms()
+    for r in load_symptoms():
+        assert r["status"] in text, r["key"]
