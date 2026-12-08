@@ -1,4 +1,5 @@
 import anthropic
+from transfer_log import log_path, save_entry
 from transfer_stats import describe_stops
 from transfer_causes import list_transfer_causes
 from transfer_symptoms import list_transfer_symptoms
@@ -128,13 +129,23 @@ def ask_agent(question, history=None, verbose=True):
 def main():
     history = []
     print("Transfer diagnosis assistant ready (read-only). Type 'quit' to stop.")
+    station = input("Station (e.g. ST04): ").strip() or "UNKNOWN"
+    path = log_path(station)
+    print(f"This session is saved to {path.relative_to(path.parent.parent)}")
     while True:
         q = input("You: ").strip()
         if not q:
             continue
         if q.lower() in ("quit", "exit"):
             break
-        print("Assistant:", ask_agent(q, history))
+        answer = ask_agent(q, history)
+        print("Assistant:", answer)
+        save_entry(path, "Question", q)
+        save_entry(path, "Agent answer", answer)
+    outcome = input("What was the real cause and fix? (Enter to skip): ").strip()
+    if outcome:
+        save_entry(path, "OUTCOME (real fix)", outcome)
+        print("Outcome saved. Real fixes are how the tables and evals get better.")
 
 
 if __name__ == "__main__":
