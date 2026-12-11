@@ -34,6 +34,16 @@ using the Anthropic API.
 | `pump_evals.md` | Pump agent eval questions with must / must-not checks |
 | `run_pump_evals.py` | Runs the pump agent evals and prints PASS/FAIL |
 | `test_pump_readonly.py` | Proves the pump agent can't write: no command nodes, no write calls, approved tools only |
+| `transfer_sim.py` | Lift-and-transfer simulator: each stop from physics (slow speed, DH+ delay, stop ramp, brake creep), with 8 injectable causes |
+| `transfer_stats.py` | Stop statistics: center, spread, one-sided tails, trend, steps, body style, real slow speed, creep, margin to limits |
+| `transfer_causes.csv` / `.py` | Cause table: 8 stop-position fingerprints with checks and fix directions |
+| `transfer_symptoms.csv` / `.py` | Symptom table from field clues: noise, rollback after stop, hesitation after PM |
+| `transfer_agent.py` | Transfer diagnosis agent (read-only): statistics, cause and symptom tables, drive faults |
+| `transfer_log.py` | Troubleshooting log: one file per day and station, real fix recorded at the end |
+| `transfer_watch.py` | Drift detector: early warnings before the fault, with a replay mode that shows the lead time |
+| `transfer_scenarios.py` | Seeded transfer scenarios for evals and replays |
+| `transfer_evals.md` / `run_transfer_evals.py` | 14 transfer evals, with checks on the Diagnosis line |
+| `test_transfer_*.py` | Tests for the simulator, statistics, tables, agent, log, evals and detector (no API calls) |
 
 ## Sample conversation
 
@@ -75,7 +85,7 @@ The API key is read from an environment variable and is never stored in this pro
 pytest -v
 ```
 
-Currently 67 tests pass.
+Currently 127 tests pass.
 
 The tests check that every fault row is complete, unknown codes are never guessed,
 and safety steps (LOTO) are never accidentally removed from the fault table.
@@ -119,6 +129,31 @@ ready before anyone asks. Safety and cost rules:
 python pump_detector.py     # Ctrl+C to stop
 ```
 
+## Transfer stop project (body-shop lift-and-transfer)
+
+A real maintenance problem, rebuilt in simulation: a PLC-5 reads the encoder count from the
+drive over DH+, and a stop outside the narrow control window stops the line. The usual
+workaround is widening the window, which hides the cause and risks a pin crash.
+
+- **Simulator:** overshoot = slow speed x delay + slow speed x ramp / 2. Causes include
+  thermal slip (the real slow speed rises as the gearbox warms), heavy bodies stretching the
+  ramp, busy DH+, comms delay, a weak holding brake and encoder slip
+- **Agent:** tells apart causes that look the same in the stop position (slow speed too high
+  vs ramp too long) using the real slow speed and creep. It never offers widening the window
+- **Evals:** 14 seeded scenarios, including two causes at once and the encoder-step-is-not-drift trap
+- **Drift detector:** in a replay of thermal slip plus heavy bodies, it warned 81 minutes before
+  the first fault. Random events (comms) can't be predicted, and the replays show that honestly
+
+```bash
+python transfer_sim.py thermal_slip heavy_body --seed 3   # make a shift
+python transfer_agent.py                                  # ask about it
+python transfer_watch.py --replay thermal_and_heavy       # early warning, free (no AI)
+python run_transfer_evals.py                              # evals (uses API credits)
+```
+
+Everything runs on simulated data. Connecting to a real line needs controls, IT/OT and
+company AI policy approval first; the stop statistics and early warning use no AI.
+
 ## The drive manual
 
 The manual search uses Rockwell's *PowerFlex Drives with TotalFORCE Control
@@ -145,10 +180,15 @@ into this folder to use `search_manual`. Without it, the manual tests are skippe
 - Measuring with trend files instead of guessing
 - A change log for the agent: past alarms are checked against PLC/HMI changes, and a real mistake became a regression eval
 - Event-driven agents: a detector triggers the agent on new alarms, with cooldowns and a cost cap
+- Statistics before AI: mean vs spread, one-sided tails, trend vs noise, steps vs drift
+- Physics-based simulation from a real sequence, so the fingerprints are realistic
+- Field knowledge as data: my own symptom clues became a table and regression evals
+- Early warning by plain rules (no AI cost), with honest limits on what can be predicted
+- The PLC stays the control and protection layer; the agent only advises
 
 ## Next
 
-1. To be decided: next agent project
+1. Get the company AI policy and controls approval, then a read-only shadow pilot on one station
 
 ## Background
 
