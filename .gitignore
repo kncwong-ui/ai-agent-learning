@@ -34,3 +34,5 @@ detector_state.json
 transfer_cycles.csv
 transfer_eval_results.md
 troubleshooting_log/
+warnings/
+_to_delete/

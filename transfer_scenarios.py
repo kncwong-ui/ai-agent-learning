@@ -23,6 +23,7 @@ SCENARIOS = {
     "weak_brake": (("weak_brake",), 3),
     "encoder_slip": (("encoder_slip",), 3),
     "thermal_and_dh_busy": (("thermal_slip", "dh_busy"), 3),
+    "thermal_and_heavy": (("thermal_slip", "heavy_body"), 3),   # starts fine, drifts into the limit mid-shift
     "no_data": (None, 0),           # no cycle file at all
 }
 
