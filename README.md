@@ -188,10 +188,13 @@ into this folder to use `search_manual`. Without it, the manual tests are skippe
 
 ## Next
 
-1. Get the company AI policy and controls approval, then a read-only shadow pilot on one station
+1. ML vs rules: train an anomaly detector on the simulated stop data and compare it with the rule-based drift detector (earlier warning? fewer false alarms?)
+2. Real data, read-only: log values from my home-lab PLC into the same CSV format and run the statistics and detector on them
+3. At work: a read-only shadow pilot on one station, once controls, IT/OT and company AI policy approve it
 
 ## Background
 
-- 10+ years of experience with Rockwell Allen-Bradley PLCs (ControlLogix/CompactLogix)
-- Hands-on motor control, drives and robot operation in automation environments
-- Maintenance and PM of automation control systems on manufacturing assembly lines
+- Licensed industrial electrician (442A, 309A) and millwright (433A), 20+ years in automotive and automated manufacturing
+- Allen-Bradley ControlLogix, PLC-5 and SLC 500, PowerFlex drives, Nachi and ABB robots, SCADA
+- Preventive maintenance and troubleshooting on automotive body-shop welding and transfer lines
+- Coursera: Machine Learning Specialization (DeepLearning.AI and Stanford) and Python for Everybody Specialization (University of Michigan)
