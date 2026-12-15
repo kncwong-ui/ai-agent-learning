@@ -138,7 +138,7 @@ def main():
             continue
         if q.lower() in ("quit", "exit"):
             break
-        answer = ask_agent(q, history)
+        answer = ask_agent(q if station == "UNKNOWN" else f"About {station}: {q}", history)
         print("Assistant:", answer)
         save_entry(path, "Question", q)
         save_entry(path, "Agent answer", answer)

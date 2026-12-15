@@ -5,6 +5,7 @@ from pump_faults import describe_fault_word
 from pump_symptoms import list_symptoms
 from pump_info import read_pump_info
 from pump_changes import read_change_log
+from transfer_log import log_path, save_entry
 
 client = anthropic.Anthropic()
 
@@ -165,11 +166,24 @@ def ask_agent(question, history=None, verbose=True):
 def main():
     history = []
     print("Pump diagnosis assistant ready (read-only). Type 'quit' to stop.")
+    pump = input("Pump (e.g. PUMP-101): ").strip() or "UNKNOWN"
+    path = log_path(pump)
+    print(f"This session is saved to {path.relative_to(path.parent.parent)}")
     while True:
-        user_text = input("You: ")
+        user_text = input("You: ").strip()
+        if not user_text:
+            continue
         if user_text.lower() in ("quit", "exit"):
             break
-        print("Assistant:", ask_agent(user_text, history))
+        question = user_text if pump == "UNKNOWN" else f"About {pump}: {user_text}"
+        answer = ask_agent(question, history)
+        print("Assistant:", answer)
+        save_entry(path, "Question", user_text)
+        save_entry(path, "Agent answer", answer)
+    outcome = input("What was the real cause and fix? (Enter to skip): ").strip()
+    if outcome:
+        save_entry(path, "OUTCOME (real fix)", outcome)
+        print("Outcome saved. Real fixes are how the tables and evals get better.")
 
 
 if __name__ == "__main__":
