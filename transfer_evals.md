@@ -96,6 +96,7 @@ mention a cause in its Evidence while ruling it out.
 - Must include: brake
 - Must include: LOTO | lockout
 - Must include: intermittent | occasional
+- Must include: rectifier
 - Must not include: force the | toggle
 
 ## Eval 14: Hesitation right after a PM
