@@ -23,3 +23,14 @@ def test_entries_are_appended_with_time(tmp_path):
 
 def test_blank_station_is_named_unknown(tmp_path):
     assert log_path("", now=NOW, log_dir=tmp_path).name == "2026-12-08_UNKNOWN.md"
+
+
+def test_pump_log_uses_the_pump_name(tmp_path):
+    assert log_path("pump-101", now=NOW, log_dir=tmp_path).name == "2026-12-08_PUMP-101.md"
+
+
+def test_both_agents_use_the_same_log():
+    from pathlib import Path
+    here = Path(__file__).parent
+    for agent in ("pump_agent.py", "transfer_agent.py"):
+        assert "from transfer_log import log_path, save_entry" in (here / agent).read_text()
