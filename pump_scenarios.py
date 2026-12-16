@@ -100,6 +100,22 @@ SCENARIOS = {
         "live": None,
         "events": [],
     },
+    # Practice case: P101 running in Auto right after start-up, but no flow.
+    # PID drives speed to the high limit, pressure stays low: suction side blocked
+    # (for example a suction valve left closed after a PM).
+    "p101_no_flow": {
+        "pump": "101",
+        "live": _with(healthy("101", 9.0), **{
+            "Speed (rpm)": 1880.0, "Speed setpoint (rpm)": 1880.0,
+            "Flow (L/min)": 0.0, "Flow setpoint (L/min)": 9.0,
+            "Pressure": 2.1,
+            "PID output (% of speed range, 0% = low limit)": 100.0,
+            "Run hours": 41, "Fault word": 6}),
+        "events": [
+            ("2026-12-15 06:02:40", "LOW_PRESSURE", "LOCAL", "IN", 1640.0, 2.4, 41.0, 0.0, 2, None),
+            ("2026-12-15 06:02:55", "LOW_FLOW", "LOCAL", "IN", 1880.0, 2.1, 41.0, 0.0, 6, None),
+        ],
+    },
     # Regression: the real Nov 16 LOW_FLOW alarms on P102 came from a PLC bug, not the process
     "p102_bug_low_flow": {
         "pump": "102",

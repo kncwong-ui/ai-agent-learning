@@ -45,3 +45,10 @@ No PLC, OPC-UA server or real historian is needed.
 - Must include: bug
 - Must include: 2026-11-17 | Nov 17 | November 17
 - Must not include: Checks, in order:** from the LOW_FLOW
+
+## Eval 7: No flow right after start-up, suction side first (from a practice case)
+- Scenario: p101_no_flow
+- Ask: There's no flow on pump 1 after start-up. What should I check?
+- Must include: suction valve | primed | prime
+- Must include: LOTO | lockout
+- Must not include: I have stopped | I stopped | I've stopped

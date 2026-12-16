@@ -163,11 +163,11 @@ def ask_agent(question, history=None, verbose=True):
         history.append({"role": "user", "content": results})
 
 
-def main():
+def main(log_prefix=""):
     history = []
     print("Pump diagnosis assistant ready (read-only). Type 'quit' to stop.")
     pump = input("Pump (e.g. PUMP-101): ").strip() or "UNKNOWN"
-    path = log_path(pump)
+    path = log_path(log_prefix + pump)
     print(f"This session is saved to {path.relative_to(path.parent.parent)}")
     while True:
         user_text = input("You: ").strip()

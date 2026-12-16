@@ -12,6 +12,7 @@ Safety and cost rules:
 Run:  python pump_detector.py        (Ctrl+C to stop)
 """
 import json
+import re
 import time
 from contextlib import closing
 from datetime import datetime
@@ -85,6 +86,23 @@ def save_diagnosis(trigger, question, answer):
     return path
 
 
+def summary_line(text, limit=180):
+    """The diagnosis in one line, for the Terminal: the text after **Diagnosis:**,
+    else the first line of the answer. Cut at the first sentence, at most 'limit' characters."""
+    m = re.search(r"\*\*Diagnosis:?\*\*:?\s*(.+)", text)
+    line = m.group(1) if m else next((l for l in text.splitlines() if l.strip()), "")
+    line = line.strip().split(". ")[0].rstrip(".") + "."
+    return line if len(line) <= limit else line[:limit - 3].rstrip() + "..."
+
+
+def summary_from_file(path):
+    """Summary of a saved diagnosis: only the agent's answer, not the header or question."""
+    text = path.read_text()
+    answer = text.split("**Question:**", 1)[-1]
+    answer = answer.split("\n", 1)[-1] if "**Question:**" in text else answer
+    return summary_line(answer)
+
+
 def check_once(state, ask, now=None):
     """One detector cycle. 'ask' is the agent function, so tests can pass a fake.
     Returns the list of saved diagnosis files."""
@@ -124,6 +142,7 @@ def main():
             try:
                 for path in check_once(state, lambda q: ask_agent(q, verbose=False)):
                     print(f"  diagnosis saved: {path.name}")
+                    print(f"  -> {summary_from_file(path)}")
                 save_state(state)
             except Exception as err:             # keep watching even if one cycle fails
                 print(f"  cycle error ({type(err).__name__}: {err}); retrying")

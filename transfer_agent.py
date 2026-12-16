@@ -126,11 +126,11 @@ def ask_agent(question, history=None, verbose=True):
         history.append({"role": "user", "content": results})
 
 
-def main():
+def main(log_prefix=""):
     history = []
     print("Transfer diagnosis assistant ready (read-only). Type 'quit' to stop.")
     station = input("Station (e.g. ST04): ").strip() or "UNKNOWN"
-    path = log_path(station)
+    path = log_path(log_prefix + station)
     print(f"This session is saved to {path.relative_to(path.parent.parent)}")
     while True:
         q = input("You: ").strip()

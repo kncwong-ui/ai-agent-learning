@@ -93,3 +93,24 @@ def test_detector_never_writes_the_historian(db):
     before = det.max_event_id()
     det.check_once({"last_id": 0}, fake_ask([]), now=1000)
     assert det.max_event_id() == before
+
+
+def test_summary_line_takes_the_diagnosis_sentence():
+    from pump_detector import summary_line
+    answer = ("**Diagnosis:** Overspeed in Manual: one root cause for HIGH_SPEED, HIGH_PRESSURE and HIGH_FLOW. "
+              "Speed was set above the limit.\n**Evidence:** fault word 112")
+    assert summary_line(answer) == ("Overspeed in Manual: one root cause for HIGH_SPEED, "
+                                    "HIGH_PRESSURE and HIGH_FLOW.")
+
+
+def test_summary_line_without_a_diagnosis_heading_uses_the_first_line():
+    from pump_detector import summary_line
+    assert summary_line("\nThe live read failed. No data.\n") == "The live read failed."
+
+
+def test_summary_from_saved_file(tmp_path):
+    from pump_detector import summary_from_file
+    p = tmp_path / "d.md"
+    p.write_text("# PUMP-101: HIGH_SPEED\n\n**Alarm time:** x\n\n**Question:** New alarm on PUMP-101.\n\n"
+                 "**Diagnosis:** Overspeed in Manual. More text.\n")
+    assert summary_from_file(p) == "Overspeed in Manual."
