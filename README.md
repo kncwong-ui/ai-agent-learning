@@ -43,7 +43,12 @@ using the Anthropic API.
 | `transfer_watch.py` | Drift detector: early warnings before the fault, with a replay mode that shows the lead time |
 | `transfer_scenarios.py` | Seeded transfer scenarios for evals and replays |
 | `transfer_evals.md` / `run_transfer_evals.py` | 14 transfer evals, with checks on the Diagnosis line |
-| `test_transfer_*.py` | Tests for the simulator, statistics, tables, agent, log, evals and detector (no API calls) |
+| `test_transfer_*.py` | Tests for the simulator, statistics, tables, agent, log, evals, detector and ML (no API calls) |
+| `transfer_features.py` | ML step 1: rolling features per stop (mean error, spread, largest error, creep, slow speed over the last 20 stops) |
+| `transfer_anomaly.py` | ML step 2: Gaussian anomaly model (course 3), mu and sigma learned from healthy shifts only, scored with log p |
+| `transfer_threshold.py` | ML step 3: epsilon chosen with F1 on a separate labeled validation set |
+| `transfer_race.py` | ML step 4: races the ML model against the rule-based drift detector, with a fairness test |
+| `practice_case.py` / `practice_transfer.py` | Practice mode: run either agent on a made-up fault, logged as PRACTICE |
 
 ## Sample conversation
 
@@ -85,7 +90,7 @@ The API key is read from an environment variable and is never stored in this pro
 pytest -v
 ```
 
-Currently 127 tests pass.
+Currently 152 tests pass.
 
 The tests check that every fault row is complete, unknown codes are never guessed,
 and safety steps (LOTO) are never accidentally removed from the fault table.
@@ -154,6 +159,58 @@ python run_transfer_evals.py                              # evals (uses API cred
 Everything runs on simulated data. Connecting to a real line needs controls, IT/OT and
 company AI policy approval first; the stop statistics and early warning use no AI.
 
+## ML vs rules: anomaly detection on the transfer stops
+
+Does machine learning beat the plain rules of the drift detector? I tested it with the Gaussian
+anomaly detection from the Machine Learning Specialization (course 3), on my own problem.
+
+1. **Features:** rolling values over the last 20 stops (mean error, spread, largest error, creep,
+   real slow speed). Single stops were too noisy; "largest error" was added because averages hid
+   the random overshoots of comms delay.
+2. **Model:** mu and sigma per feature learned from 10 healthy shifts only; scored with log p
+   (sums of logs, because multiplying many small probabilities underflows to 0).
+3. **Threshold:** epsilon chosen with F1 on a separate validation set (30 healthy, 24 faulty
+   shifts). Every epsilon from -10.3 to -49.6 gave F1 = 1.0, so engineering judgement picked -20:
+   about twice the worst healthy score, for margin, and earlier than a threshold near the faults.
+4. **Race** (every fault scenario replayed stop by stop; false alarms on 20 new healthy shifts):
+
+| Fault | Rules warned | ML warned | First fault |
+|---|---|---|---|
+| Slow speed high | 07:59 | 07:19 | none |
+| Ramp longer | 09:20 | 07:19 | none |
+| Thermal slip | 08:00 | 07:19 | none |
+| Heavy body | never | 07:21 | none |
+| DH+ busy | 07:59 | 07:19 | 07:22 |
+| Comms delay | 09:07 | 07:19 | 07:03 |
+| Weak brake | 07:59 | 07:19 | none |
+| Encoder slip (starts mid-shift) | 10:46 | 10:40 | none |
+
+False alarms: **rules 0/20, ML 0/20.**
+
+**Fairness test:** ML judges after 20 stops, the rules after 60, so most of ML's lead comes from
+when each may start. With the rules also forced to judge after 20 stops, they warned as early but
+gave **6/20 false alarms** and often the wrong cause. The real advantage of ML: it compares with a
+learned picture of normal, so it can judge reliably from few stops. It also caught heavy body,
+where several features were each only a little off and no single rule tripped.
+
+**Verdict: use both, in layers.** ML says *something is unusual*; the rules and the agent say
+*what, how urgent, and what to check*. The PLC window and timer stay the protection layer.
+
+```
+Layer 0  PLC window + timer   protection, unchanged
+Layer 1  ML, every stop       "ST04 unusual"              yellow: look at the next break
+Layer 2  Rules, hourly        "DRIFT_UP, limit in 2 h"    orange: plan the fix (red if margin < 0)
+Layer 3  Agent                cause + checks in order, LOTO kept, logged
+Feedback real outcomes        labels to re-tune epsilon and the rules
+```
+
+Caveats: simulated data, and most faults are present from the start of the shift. On a real line,
+trust is earned in a shadow period against real outcomes (see the commissioning plan in my work design).
+
+```bash
+python transfer_race.py      # about 30 s, no AI cost
+```
+
 ## The drive manual
 
 The manual search uses Rockwell's *PowerFlex Drives with TotalFORCE Control
@@ -185,12 +242,14 @@ into this folder to use `search_manual`. Without it, the manual tests are skippe
 - Field knowledge as data: my own symptom clues became a table and regression evals
 - Early warning by plain rules (no AI cost), with honest limits on what can be predicted
 - The PLC stays the control and protection layer; the agent only advises
+- Anomaly detection (Gaussian, course 3) on my own data: features, log p, epsilon with F1
+- Testing my own result for fairness before believing it
+- Combining ML (detects early) with rules and an agent (explain), in layers
 
 ## Next
 
-1. ML vs rules: train an anomaly detector on the simulated stop data and compare it with the rule-based drift detector (earlier warning? fewer false alarms?)
-2. Real data, read-only: log values from my home-lab PLC into the same CSV format and run the statistics and detector on them
-3. At work: a read-only shadow pilot on one station, once controls, IT/OT and company AI policy approve it
+1. Real data, read-only: log values from my home-lab PLC into the same CSV format and run the statistics and detector on them
+2. At work: a read-only shadow pilot on one station, once controls, IT/OT and company AI policy approve it
 
 ## Background
 
