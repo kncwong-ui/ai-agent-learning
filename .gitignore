@@ -37,3 +37,4 @@ troubleshooting_log/
 warnings/
 _to_delete/
 *.numbers
+pump_logs/
