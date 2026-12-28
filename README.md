@@ -51,7 +51,8 @@ using the Anthropic API.
 | `pump_logging_design.md` | Week 3 design note: which tags to log, how the pump maps to the transfer project, test stages |
 | `pump_logger.py` | Records one pump every 5 s from the OPC-UA server to CSV (read-only), reconnects after a dropped connection |
 | `pump_race.py` | ML vs rules on real home-lab data: trains on healthy runs, races ML, two rules and the PLC on a transmitter drift |
-| `test_pump_logger.py` / `test_pump_race.py` | Logger and race tests, including a dropped connection (no PLC needed) |
+| `pump_watch.py` | Live watch (read-only): ML and both rules every 5 s while the pump runs, in layers; `--replay` feeds a recorded run through the same logic |
+| `test_pump_logger.py` / `test_pump_race.py` / `test_pump_watch.py` | Logger and race tests, including a dropped connection (no PLC needed) |
 | `practice_case.py` / `practice_transfer.py` | Practice mode: run either agent on a made-up fault, logged as PRACTICE |
 
 ## Sample conversation
@@ -94,7 +95,7 @@ The API key is read from an environment variable and is never stored in this pro
 pytest -v
 ```
 
-Currently 163 tests pass.
+Currently 169 tests pass.
 
 The tests check that every fault row is complete, unknown codes are never guessed,
 and safety steps (LOTO) are never accidentally removed from the fault table.
@@ -252,6 +253,8 @@ end, and the PLC protection not at all.
 ```bash
 python pump_logger.py 101 60 healthy_SP9   # record (read-only), logs are not committed
 python pump_race.py                          # race on the recorded files
+python pump_watch.py                         # live watch while the pump runs
+python pump_watch.py --replay pump_logs/<drift file>.csv   # same watch on a recorded run
 ```
 
 ## The drive manual
@@ -293,7 +296,7 @@ into this folder to use `search_manual`. Without it, the manual tests are skippe
 
 ## Next
 
-1. Live watch: score the pump every 5 s while it runs (read-only) and show the warning, instead of only after the run
+1. Live watch on the HMI: show the watch's warning on the Ignition screen, and let the pump agent explain it
 2. At work: a read-only shadow pilot on one station, once controls, IT/OT and company AI policy approve it
 
 ## Background
