@@ -48,6 +48,10 @@ using the Anthropic API.
 | `transfer_anomaly.py` | ML step 2: Gaussian anomaly model (course 3), mu and sigma learned from healthy shifts only, scored with log p |
 | `transfer_threshold.py` | ML step 3: epsilon chosen with F1 on a separate labeled validation set |
 | `transfer_race.py` | ML step 4: races the ML model against the rule-based drift detector, with a fairness test |
+| `pump_logging_design.md` | Week 3 design note: which tags to log, how the pump maps to the transfer project, test stages |
+| `pump_logger.py` | Records one pump every 5 s from the OPC-UA server to CSV (read-only), reconnects after a dropped connection |
+| `pump_race.py` | ML vs rules on real home-lab data: trains on healthy runs, races ML, two rules and the PLC on a transmitter drift |
+| `test_pump_logger.py` / `test_pump_race.py` | Logger and race tests, including a dropped connection (no PLC needed) |
 | `practice_case.py` / `practice_transfer.py` | Practice mode: run either agent on a made-up fault, logged as PRACTICE |
 
 ## Sample conversation
@@ -90,7 +94,7 @@ The API key is read from an environment variable and is never stored in this pro
 pytest -v
 ```
 
-Currently 152 tests pass.
+Currently 163 tests pass.
 
 The tests check that every fault row is complete, unknown codes are never guessed,
 and safety steps (LOTO) are never accidentally removed from the fault table.
@@ -211,6 +215,45 @@ trust is earned in a shadow period against real outcomes (see the commissioning 
 python transfer_race.py      # about 30 s, no AI cost
 ```
 
+## ML vs rules on real PLC data (home lab)
+
+The transfer race used simulated data. This one uses my own CompactLogix running the pump
+simulation, read over OPC-UA every 5 seconds.
+
+1. **Fault:** a slow flow-transmitter drift, added to the flow simulation by a lab-only routine:
+   +0.0167 L/min every minute, capped at 2.5. The transmitter reads high, so the PID trusts it and
+   slowly lowers the speed. The HMI still shows the flow on setpoint; the real flow falls.
+2. **Healthy data:** three 1-hour runs at flow setpoints 8, 9 and 11 L/min. The first run was
+   perfectly flat (a simulation has no noise), so I added small transmitter noise (±0.05 L/min) in
+   the PLC, the same way a real transmitter wobbles, and recorded again.
+3. **Model:** the normal speed for each setpoint learned from healthy data (speed = 560 + 110 × SP),
+   then a Gaussian model on 5-minute windows of flow error and speed gap.
+4. **Race** on a 3-hour run (drift switched on after 12 healthy minutes):
+
+| Who | First warning after drift ON | Real flow short by |
+|---|---|---|
+| ML (Gaussian, 5-minute window) | 2.8 min | 0.4 % |
+| Rule: speed 20 rpm below normal for this setpoint | 14 min | 2.6 % |
+| Rule: PID output below 5 % ("PID near limit") | 108 min | 19.9 % |
+| PLC fault bit 14 | never | 22 % at the end |
+| *(pump reaches its minimum speed)* | 120 min | 22 % |
+
+No false alarms from ML or the rules on healthy data the model never saw.
+
+**The PLC protection never fired.** Its rung needs the flow more than 0.5 L/min above setpoint for
+10 s. At the end the reading sat right on that limit, and the noise kept resetting the timer, so the
+real flow ran 22 % short for almost an hour with no alarm.
+
+Caveats: this is the best case. A lab pump is steady apart from the noise I added; on a real line,
+setpoint changes, temperature and wear widen "normal", so ML would warn later and need tuning. The
+fair claim is the order: ML first, a well-chosen rule second, the usual "PID at limit" alarm near the
+end, and the PLC protection not at all.
+
+```bash
+python pump_logger.py 101 60 healthy_SP9   # record (read-only), logs are not committed
+python pump_race.py                          # race on the recorded files
+```
+
 ## The drive manual
 
 The manual search uses Rockwell's *PowerFlex Drives with TotalFORCE Control
@@ -245,10 +288,12 @@ into this folder to use `search_manual`. Without it, the manual tests are skippe
 - Anomaly detection (Gaussian, course 3) on my own data: features, log p, epsilon with F1
 - Testing my own result for fairness before believing it
 - Combining ML (detects early) with rules and an agent (explain), in layers
+- Real data has surprises: a flat baseline, dropped connections, and an alarm that noise never lets trip
+- Recording ground truth (when the fault was on) in the same log, so results can be checked
 
 ## Next
 
-1. Real data, read-only: log values from my home-lab PLC into the same CSV format and run the statistics and detector on them
+1. Live watch: score the pump every 5 s while it runs (read-only) and show the warning, instead of only after the run
 2. At work: a read-only shadow pilot on one station, once controls, IT/OT and company AI policy approve it
 
 ## Background
