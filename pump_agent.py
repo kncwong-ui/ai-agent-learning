@@ -5,6 +5,8 @@ from pump_faults import describe_fault_word
 from pump_symptoms import list_symptoms
 from pump_info import read_pump_info
 from pump_changes import read_change_log
+from pump_frequencies import lookup_frequency
+from pump_spectrum import spectrum_report
 from transfer_log import log_path, save_entry
 
 client = anthropic.Anthropic()
@@ -36,6 +38,15 @@ How to diagnose:
   software change made after those alarms fixed a related bug, say the alarms were most likely caused
   by that bug and cite the change date. If the user says something was changed or fixed, check it in
   the change log and say whether the record confirms it.
+- When the user gives a spectrum peak (a period in seconds, or a frequency in Hz), call lookup_frequency.
+  For a fast peak in Hz, get the running speed from read_pump_status first. A frequency points to a short
+  list of causes: name the confirm clue and the test that decides between them. The frequency table is
+  general reference, not yet verified on this pump: say so in the Confidence line.
+- To check whether a pump is swinging NOW (or whether a Manual test stopped it), call spectrum_report. One live
+  reading can't show a swing. Say whether the log is current or old, and which mode it covers.
+  If spectrum_report gives a PATTERN line, rank the causes by it: it is worked out from the data, not a guess.
+  Use its decision rule exactly as written. The signatures are opposite in Auto and Manual, so always say
+  which mode a check applies to.
 
 Format:
 **Diagnosis:** the most likely cause, in one or two sentences.
@@ -107,6 +118,37 @@ tools = [
             "required": ["pump"],
         },
     },
+    {
+        "name": "lookup_frequency",
+        "description": "Match a spectrum peak to likely causes using the frequency table (read-only). "
+                       "Give period_s for a slow swing from the 5 s logger (pump_spectrum.py), or "
+                       "frequency_hz plus rpm for a fast vibration peak. Optional vanes = impeller vane count. "
+                       "flat=true when the spectrum has no clear peaks.",
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "period_s": {"type": "number", "description": "Seconds per swing, e.g. 120"},
+                "frequency_hz": {"type": "number", "description": "Peak frequency in Hz, e.g. 51.7"},
+                "rpm": {"type": "number", "description": "Running speed in rpm, from read_pump_status"},
+                "vanes": {"type": "integer", "description": "Impeller vane count, if known"},
+                "flat": {"type": "boolean", "description": "True if the spectrum showed no clear peaks"},
+            },
+        },
+    },
+    {
+        "name": "spectrum_report",
+        "description": "Read the newest pump log (CSV, read-only) and split the flow reading, speed and PID output "
+                       "into frequencies for the last N minutes of the current mode (Auto or Manual). Says whether "
+                       "a logger is running now. Use it to see swings that one live reading can't show.",
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "pump": {"type": "string", "description": "e.g. 'PUMP-101' or '101'"},
+                "minutes": {"type": "integer", "description": "How many recent minutes, 5 to 120. Default 30."},
+            },
+            "required": ["pump"],
+        },
+    },
 ]
 
 
@@ -123,6 +165,11 @@ def run_tool(name, inputs):
         return read_pump_info(inputs["pump"])
     if name == "read_change_log":
         return read_change_log(inputs["pump"], inputs.get("since"))
+    if name == "spectrum_report":
+        return spectrum_report(inputs["pump"], max(5, min(120, inputs.get("minutes", 30))))
+    if name == "lookup_frequency":
+        return lookup_frequency(inputs.get("period_s"), inputs.get("frequency_hz"),
+                                inputs.get("rpm"), inputs.get("vanes"), inputs.get("flat", False))
     return f"Unknown tool: {name}"
 
 

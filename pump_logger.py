@@ -39,6 +39,8 @@ COLUMNS = {
 DRIFT_COLUMNS = {
     "drift_on":    "101_DriftActive",
     "flow_offset": "101_FlowOffset",
+    "hunt_noise":  "101_HuntNoise",      # LAB ONLY: the injected waves, to check the test itself
+    "hunt_time":   "101_HuntTime",
 }
 
 
